@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>KINETIC — Plan de Vacaciones</title>
+<style>
+  :root {
+    --bg: #09090B;
+    --surface: #121215;
+    --elev: #18181B;
+    --border: #27272A;
+    --ink: #F4F4F5;
+    --muted: #A1A1AA;
+    --subtle: #71717A;
+    --emerald: #10B981;
+    --emerald-bg: rgba(16, 185, 129, 0.12);
+    --emerald-bd: rgba(16, 185, 129, 0.4);
+    --danger: #EF4444;
+    --danger-bg: rgba(239, 68, 68, 0.12);
+    --danger-bd: rgba(239, 68, 68, 0.35);
+    --amber: #F59E0B;
+    --amber-bg: rgba(245, 158, 11, 0.12);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 14px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  button, input, select { font-family: inherit; color: inherit; }
+  button { background: none; border: none; cursor: pointer; padding: 0; }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+  a { color: inherit; text-decoration: none; }
+
+  .app {
+    width: 100%; max-width: 480px; min-height: 100vh;
+    margin: 0 auto; display: flex; flex-direction: column;
+    background: var(--bg); position: relative;
+  }
+  @media (min-width: 500px) {
+    .app { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+  }
+
+  /* Header */
+  .header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(9, 9, 11, 0.94);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-row {
+    height: 54px; padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--emerald); box-shadow: 0 0 8px rgba(16,185,129,0.6); }
+  .brand-name { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; }
+  .brand-sep { color: var(--border); }
+  .brand-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+  .header-acts { display: flex; gap: 4px; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--muted); border: 1px solid transparent; font-size: 15px; font-weight: 600;
+  }
+  .icon-btn:hover { background: var(--elev); color: var(--ink); border-color: var(--border); }
+
+  /* Active Session Banner */
+  .resume-bar {
+    display: none; padding: 9px 16px;
+    background: var(--elev); border-top: 1px solid var(--border);
+    align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .resume-bar.show { display: flex; }
+  .resume-txt { font-family: var(--mono); font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .resume-txt strong { color: var(--ink); }
+  .resume-go { font-size: 12px; font-weight: 600; color: var(--emerald); flex-shrink: 0; }
+
+  /* Main */
+  .main { flex: 1; padding: 16px 16px calc(92px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Bottom Nav */
+  .nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding: 0 8px env(safe-area-inset-bottom, 0px);
+    background: rgba(9, 9, 11, 0.96);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(3, 1fr); z-index: 30;
+  }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; color: var(--muted); font-size: 11px; font-weight: 500;
+  }
+  .nav-btn.active { color: var(--emerald); font-weight: 600; }
+
+  /* Primitives */
+  .stack-xs { display: flex; flex-direction: column; gap: 6px; }
+  .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+  .stack-md { display: flex; flex-direction: column; gap: 14px; }
+  .stack-lg { display: flex; flex-direction: column; gap: 18px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .row-start { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .subcard { background: var(--elev); border: 1px solid var(--border); border-radius: 11px; padding: 11px; }
+
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .h1 { font-size: 17px; font-weight: 600; margin: 3px 0 0; line-height: 1.25; }
+  .h2 { font-size: 14px; font-weight: 600; margin: 0; }
+  .muted { font-size: 12px; color: var(--muted); margin: 0; }
+
+  /* Day Strip */
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 16px; }
+  .day-btn {
+    padding: 9px 2px; border-radius: 11px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    color: var(--muted);
+  }
+  .day-btn.active { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 700; }
+  .day-lbl { font-family: var(--mono); font-size: 10px; }
+  .day-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--border); }
+  .day-btn.active .day-dot { background: rgba(9,9,11,0.25); }
+  .day-dot.done { background: var(--emerald) !important; }
+
+  /* Progress Bar */
+  .prog { width: 100%; height: 4px; background: var(--elev); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--emerald); transition: width 0.25s; }
+
+  /* Buttons */
+  .btn-primary, .btn-emerald, .btn-soft, .btn-outline {
+    width: 100%; padding: 11px 12px; border-radius: 11px;
+    font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: var(--ink); color: var(--bg); }
+  .btn-emerald { background: var(--emerald); color: var(--bg); }
+  .btn-soft { background: var(--emerald-bg); border: 1px solid var(--emerald-bd); color: var(--emerald); }
+  .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--ink); font-weight: 500; font-size: 12px; }
+  .btn-danger { background: var(--danger-bg); border: 1px solid var(--danger-bd); color: var(--danger); }
+
+  .chip {
+    padding: 5px 9px; border-radius: 8px;
+    background: var(--elev); border: 1px solid var(--border);
+    color: var(--ink); font-size: 11px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+  }
+  .chip-em { background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 99px;
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    background: var(--elev); border: 1px solid var(--border); color: var(--muted);
+  }
+  .badge-em { background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald); }
+  .badge-am { background: var(--amber-bg); border-color: rgba(245,158,11,0.35); color: var(--amber); }
+
+  /* Exercise Row */
+  .ex-row {
+    padding: 11px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .ex-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; }
+  .num-badge {
+    width: 24px; height: 24px; border-radius: 99px;
+    background: var(--elev); color: var(--muted);
+    font-family: var(--mono); font-size: 10px;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .num-badge.done { background: var(--emerald-bg); color: var(--emerald); font-weight: 700; }
+  .ex-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ex-title.done { color: var(--muted); text-decoration: line-through; }
+  .ex-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Stickman Canvas */
+  .fk-box {
+    width: 100%; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border); background: #0B0B0E;
+    position: relative;
+  }
+  .fk-box svg { display: block; width: 100%; height: auto; }
+  .fk-phase {
+    position: absolute; top: 8px; left: 8px;
+    padding: 3px 8px; border-radius: 6px;
+    background: rgba(9, 9, 11, 0.82); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 9.5px; font-weight: 600; color: var(--emerald);
+    pointer-events: none;
+  }
+  .fk-ctrls {
+    position: absolute; bottom: 8px; right: 8px;
+    display: flex; gap: 4px; z-index: 3;
+  }
+  .fk-btn {
+    padding: 4px 8px; border-radius: 7px;
+    background: rgba(9, 9, 11, 0.86); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--ink);
+  }
+  .fk-btn.on { border-color: var(--emerald); color: var(--emerald); }
+
+  /* Timers */
+  .timer-val { font-family: var(--mono); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+  .presets-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .presets-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .p-btn {
+    padding: 7px 2px; border-radius: 8px;
+    background: var(--elev); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 10px; color: var(--muted); text-align: center;
+  }
+  .p-btn.active { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald); font-weight: 700; }
+  .t-ctrls { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 6px; }
+  .c-btn {
+    padding: 9px 4px; border-radius: 10px;
+    background: var(--elev); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .mode-sw { display: inline-flex; background: var(--elev); border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
+  .mode-p { padding: 4px 8px; border-radius: 7px; font-size: 11px; color: var(--muted); }
+  .mode-p.active { background: var(--ink); color: var(--bg); font-weight: 600; }
+
+  /* Set Logger */
+  .set-row {
+    display: flex; align-items: flex-end; gap: 7px;
+    padding: 8px; border-radius: 11px;
+    background: var(--elev); border: 1px solid var(--border);
+  }
+  .set-row.done { background: var(--emerald-bg); border-color: var(--emerald-bd); }
+  .set-num { width: 24px; height: 34px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .f-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .f-lbl { font-family: var(--mono); font-size: 9px; text-transform: uppercase; color: var(--subtle); }
+  .inp {
+    width: 100%; min-width: 0; height: 34px; padding: 0 9px;
+    border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12px; color: var(--ink); outline: none;
+  }
+  .inp:focus { border-color: var(--emerald); }
+  .inp-sans { font-family: var(--sans); }
+  .chk-btn {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--muted); font-weight: 700; flex-shrink: 0;
+  }
+  .chk-btn.done { background: var(--emerald); border-color: var(--emerald); color: var(--bg); }
+
+  /* Sub-items */
+  .sub-row {
+    padding: 10px; border-radius: 11px;
+    background: var(--elev); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .sub-left { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 9px; text-align: left; }
+  .box {
+    width: 18px; height: 18px; border-radius: 5px; border: 1px solid #52525B;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+  .box.done { background: var(--emerald); border-color: var(--emerald); color: var(--bg); }
+
+  /* Callouts */
+  .ok-box { padding: 10px; border-radius: 11px; background: var(--emerald-bg); border: 1px solid var(--emerald-bd); }
+  .no-box { padding: 10px; border-radius: 11px; background: var(--danger-bg); border: 1px solid var(--danger-bd); }
+  .warn-box { padding: 10px; border-radius: 11px; background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.32); }
+  .c-head { font-family: var(--mono); font-size: 10px; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .c-txt { font-size: 12px; color: #E4E4E7; margin: 0; line-height: 1.45; }
+  .ol-list { margin: 0; padding-left: 18px; font-size: 12px; color: #E4E4E7; line-height: 1.5; }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(0,0,0,0.82); backdrop-filter: blur(4px);
+    display: none; align-items: flex-end; justify-content: center; padding: 10px;
+  }
+  @media (min-width: 500px) { .overlay { align-items: center; } }
+  .overlay.show { display: flex; }
+  .sheet {
+    width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+  }
+  .m-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+  /* Toast */
+  .toast {
+    position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
+    z-index: 60; background: var(--ink); color: var(--bg);
+    padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    display: none; box-shadow: 0 10px 26px rgba(0,0,0,0.55); white-space: nowrap;
+  }
+  .toast.show { display: block; }
+
+  .sel { background: var(--elev); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; font-size: 12px; outline: none; }
+  .kpi { font-family: var(--mono); font-size: 22px; font-weight: 600; margin-top: 3px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-row">
+      <div class="brand">
+        <span class="dot"></span>
+        <span class="brand-name">KINETIC</span>
+        <span class="brand-sep">|</span>
+        <span class="brand-sub">VACACIONES</span>
+      </div>
+      <div class="header-acts">
+        <button class="icon-btn" data-action="open-help" title="Guía rápida">?</button>
+        <button class="icon-btn" data-action="open-settings" title="Ajustes">⚙</button>
+      </div>
+    </div>
+    <div id="resume-bar" class="resume-bar"></div>
+  </header>
+
+  <main id="main" class="main"></main>
+
+  <nav class="nav">
+    <button class="nav-btn" id="nav-rutina" data-action="tab" data-tab="rutina">
+      <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3.5 9.5h17"/></svg>
+      <span>Rutina</span>
+    </button>
+    <button class="nav-btn" id="nav-escaleras" data-action="tab" data-tab="escaleras">
+      <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19h4v-4h4v-4h4V7h4"/></svg>
+      <span>Escaleras</span>
+    </button>
+    <button class="nav-btn" id="nav-progreso" data-action="tab" data-tab="progreso">
+      <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/></svg>
+      <span>Progreso</span>
+    </button>
+  </nav>
+</div>
+
+<div id="overlay" class="overlay" data-action="close-bg">
+  <div id="sheet" class="sheet"></div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // =========================================================================
+  // 1. UTILITIES & AUDIO
+  // =========================================================================
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmt(sec) {
+    var s = Math.max(0, sec | 0), m = Math.floor(s / 60), r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function beep(freq, dur) {
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      var ctx = new C(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(freq || 660, ctx.currentTime);
+      g.gain.setValueAtTime(0.06, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.14));
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + (dur || 0.14));
+    } catch (e) {}
+  }
+  var toastId = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastId);
+    toastId = setTimeout(function () { el.classList.remove('show'); }, 2000);
+  }
+  function isUrl(s) {
+    try { var u = new URL(s); return u.protocol === 'http:' || u.protocol === 'https:'; } catch (e) { return false; }
+  }
+
+  // =========================================================================
+  // 2. VERIFIED DIRECT YOUTUBE VIDEOS
+  // =========================================================================
+  var VID = {
+    warmup: 'https://www.youtube.com/watch?v=6meub2M2GZo',
+    wrists: 'https://www.youtube.com/watch?v=MXDcqlJnXGM',
+    muscleup: 'https://www.youtube.com/watch?v=MRKJuouogIA',
+    lsit: 'https://www.youtube.com/watch?v=LlySIS0nJCE',
+    pullup: 'https://www.youtube.com/watch?v=hU4I7v2k6Jc',
+    row: 'https://www.youtube.com/watch?v=mFMC7R5EuSc',
+    hanging_leg: 'https://www.youtube.com/watch?v=OtP14FBny08',
+    hollow: 'https://www.youtube.com/watch?v=E58napCEGEw',
+    plank_long: 'https://www.youtube.com/watch?v=E58napCEGEw',
+    rev_plank: 'https://www.youtube.com/watch?v=_KUpKYU72J4',
+    wrist_curl: 'https://www.youtube.com/watch?v=bDNgWASfKjM',
+    hammer_curl: 'https://www.youtube.com/watch?v=bDNgWASfKjM',
+    dead_hang: 'https://www.youtube.com/watch?v=bDNgWASfKjM',
+    wrist_rev: 'https://www.youtube.com/watch?v=OO6UEVoZ7EM',
+    crol: 'https://www.youtube.com/watch?v=GyJDIe1goMw',
+    mariposa: 'https://www.youtube.com/watch?v=RiDgFXyoKRg',
+    bulgarian: 'https://www.youtube.com/watch?v=t4-_udCqwqI',
+    leg_press: 'https://www.youtube.com/watch?v=99kqP5JXhm4',
+    leg_ext: 'https://www.youtube.com/watch?v=99kqP5JXhm4',
+    leg_curl: 'https://www.youtube.com/watch?v=99kqP5JXhm4',
+    abductor: 'https://www.youtube.com/watch?v=99kqP5JXhm4',
+    calf: 'https://www.youtube.com/watch?v=99kqP5JXhm4',
+    dragon: 'https://www.youtube.com/watch?v=M7K8PD-YKb8',
+    handstand: 'https://www.youtube.com/watch?v=hdQRNuZs-HA',
+    elbow: 'https://www.youtube.com/watch?v=sv3gfTPMow0',
+    frog: 'https://www.youtube.com/watch?v=sv3gfTPMow0',
+    pushup_def: 'https://www.youtube.com/watch?v=xTHo77KJVy0',
+    pseudo_planche: 'https://www.youtube.com/watch?v=1m0_TkzV36g',
+    dips: 'https://www.youtube.com/watch?v=cvyZAIa7heU',
+    pike_push: 'https://www.youtube.com/watch?v=If2jAXhKKtY',
+    bridge: 'https://www.youtube.com/watch?v=NHlP40JwgAc',
+    cartwheel: 'https://www.youtube.com/watch?v=jKMOOqU6Ai0',
+    macaco: 'https://www.youtube.com/watch?v=BC_dwCRqbvs',
+    handspring: 'https://www.youtube.com/watch?v=qlvZe0wFnW8',
+    flag_hold: 'https://www.youtube.com/watch?v=HlD2UmOIokA',
+    side_plank: 'https://www.youtube.com/watch?v=HlD2UmOIokA',
+    stretch_up: 'https://www.youtube.com/watch?v=DOE1Jwfc6jA',
+    stretch_low: 'https://www.youtube.com/watch?v=DOE1Jwfc6jA'
+  };
+
+  // =========================================================================
+  // 3. COMPACT FORWARD-KINEMATICS (FK) ANIMATED STICKMAN ENGINE
+  // Pose array: [hipX, hipY, torsoDeg, headOffsetDeg, uArmFDeg, lArmFDeg,
+  //              uArmBDeg, lArmBDeg, uLegFDeg, lLegFDeg, uLegBDeg, lLegBDeg]
+  // Angles in SVG degrees (0=right, 90=down, -90=up, 180=left)
+  // =========================================================================
+  var SEG = { torso: 34, uArm: 20, lArm: 18, uLeg: 24, lLeg: 22, headR: 7 };
+  var RAD = Math.PI / 180;
+
+  // [prop, phaseA, phaseB, focusJoints, poseA, poseB, durMs]
+  var FK = {
+    pullup:        ['bar', 'CUELGUE ACTIVO', 'PECHO A BARRA', ['eF','s'], [140,104,-90,0,-105,-90,-75,-90,94,96,86,94], [140,70,-90,0,-155,-85,-25,-95,94,96,86,94], 2600],
+    explosive_pull:['bar', 'TENSIÓN ABAJO', 'TIRÓN EXPLOSIVO ↑', ['eF','s'], [140,108,-90,0,-105,-90,-75,-90,92,96,88,94], [140,60,-90,0,-165,-75,-15,-105,92,98,88,96], 2000],
+    muscleup_neg:  ['bar', 'SOPORTE ARRIBA', 'BAJADA LENTA 4s', ['wF','eF'], [140,62,-84,5,95,85,85,95,92,92,88,92], [140,104,-90,0,-105,-90,-75,-90,92,94,88,94], 3400],
+    muscleup:      ['bar', 'TIRÓN EN C', 'BLOQUEO ARRIBA', ['wF','eF','s'], [134,104,-95,5,-98,-88,-82,-92,86,92,82,92], [142,60,-84,4,94,86,86,94,92,92,88,92], 3000],
+    lsit_sup:      ['paralelas', 'SOPORTE', 'DEPRESIÓN ESCAPULAR ↓', ['s','wF'], [140,92,-90,0,90,90,90,90,94,92,86,92], [140,86,-90,0,90,90,90,90,94,92,86,92], 2400],
+    lsit_tuck:     ['paralelas', 'EMPUJE', 'RODILLAS AL PECHO', ['h','kF'], [126,92,-90,0,90,90,90,90,-22,78,-18,82], [126,86,-90,0,90,90,90,90,-36,70,-32,74], 2400],
+    lsit_full:     ['paralelas', 'L-SIT 90°', 'PUNTAS EXTENDIDAS', ['h','kF','aF'], [120,92,-90,0,90,90,90,90,0,0,2,2], [120,86,-90,0,90,90,90,90,-4,-4,-2,-2], 2600],
+    row:           ['bar_low', 'BRAZOS RECTOS', 'PECHO A BARRA', ['eF','s'], [136,118,-18,15,-85,-85,-95,-95,155,155,158,158], [136,92,-34,18,-145,-75,-150,-80,148,148,150,150], 2500],
+    hanging_leg:   ['bar', 'CUELGUE QUIETO', 'ELEVA PIERNAS ↑', ['h','kF'], [130,96,-90,0,-90,-90,-90,-90,90,90,92,92], [132,94,-90,0,-90,-90,-90,-90,-8,-8,-4,-4], 2600],
+    plank_long:    ['floor', 'PLANCHA LARGA', 'RETROVERSIÓN', ['eF','h'], [134,116,-10,8,52,0,58,0,164,166,162,164], [136,113,-8,8,44,0,50,0,166,168,164,166], 2500],
+    wrist_curl:    ['bench', 'DEDOS ABAJO', 'FLEXIÓN ARRIBA ↑', ['wF'], [104,106,-78,10,75,4,80,4,2,88,6,88], [104,106,-78,10,75,-28,80,-28,2,88,6,88], 2000],
+    wrist_rev:     ['bench', 'EXTENSIÓN ABAJO', 'NUDILLOS ARRIBA ↑', ['wF'], [104,106,-78,10,75,18,80,18,2,88,6,88], [104,106,-78,10,75,-24,80,-24,2,88,6,88], 2000],
+    dead_hang:     ['bar', 'PASIVO', 'ACTIVO (ESCÁPULAS ↓)', ['wF','s'], [140,104,-90,0,-95,-90,-85,-90,92,92,88,92], [140,98,-90,0,-95,-90,-85,-90,92,92,88,92], 2600],
+    crol:          ['water', 'ENTRADA + EXHALA', 'CODO ALTO AL MUSLO', ['eF','wF'], [118,86,0,20,8,6,170,175,172,168,186,192], [118,86,0,20,105,155,-18,-10,186,192,172,168], 2100],
+    crol_kick:     ['water', 'FLECHA', 'PATADA CADERA', ['h','aF'], [116,86,0,20,0,0,2,2,170,165,188,195], [116,86,0,20,0,0,2,2,188,195,170,165], 1200],
+    mariposa:      ['water', 'PECHO HUNDE + #1', 'OLA + RESPIRA + #2', ['s','h','aF'], [120,82,12,24,6,4,10,8,166,158,168,160], [120,90,-10,-12,115,165,110,160,192,204,190,202], 2000],
+    bulgarian:     ['bench_low', 'INICIO ARRIBA', 'BAJA VERTICAL 3s', ['kF','h'], [154,84,-86,4,88,88,94,94,70,88,125,160], [152,102,-80,6,88,88,94,94,28,94,132,175], 2600],
+    leg_press:     ['sled', 'EMPUJE (NO BLOQUEAR)', 'BAJA PROFUNDA', ['kF','h'], [116,112,-142,20,30,10,36,15,-34,-28,-38,-32], [116,112,-142,20,30,10,36,15,-82,-12,-86,-16], 2600],
+    leg_ext:       ['bench', 'INICIO 90°', 'EXTENSIÓN + 1s', ['kF','aF'], [118,98,-92,4,82,82,88,88,0,90,4,90], [118,98,-92,4,82,82,88,88,0,0,4,4], 2400],
+    leg_curl:      ['bench', 'EXTENDIDAS', 'CONTRAE ISQUIOS ↑', ['kF','aF'], [136,102,180,-10,120,165,125,170,0,0,2,2], [136,102,180,-10,120,165,125,170,0,-108,2,-104], 2500],
+    abductor:      ['bench', 'CERRAR', 'ABRIR CONTROLADO', ['h','kF'], [140,94,-90,0,105,90,75,90,82,90,98,90], [140,94,-90,0,105,90,75,90,52,85,128,95], 2200],
+    calf:          ['floor', 'ESTIRA 2s ABAJO', 'PICO EN PUNTAS ↑', ['aF'], [140,94,-90,0,92,92,88,88,90,90,92,92], [140,82,-90,0,92,92,88,88,90,90,92,92], 2400],
+    dragon_leg:    ['bench', 'PIERNAS 90°', 'BAJA LENTO (LUMBAR)', ['h','kF'], [134,114,180,10,175,180,175,180,-88,-88,-84,-84], [134,114,180,10,175,180,175,180,-12,-12,-10,-10], 2800],
+    dragon_candle: ['bench', 'PIERNAS 90°', 'DESPEGA CADERA ↑', ['h','aF'], [134,114,180,10,175,180,175,180,-88,-88,-84,-84], [120,86,134,15,175,180,175,180,-88,-88,-84,-84], 2600],
+    dragon_tuck:   ['bench', 'VELA TUCK', 'NEGATIVA 5s ↓', ['s','h'], [118,82,130,15,175,180,175,180,-130,10,-126,14], [136,108,170,10,175,180,175,180,-35,60,-32,64], 3400],
+    dragon_full:   ['bench', 'VELA RECTA', 'TABLA 5s ↓', ['s','h','aF'], [118,82,132,15,175,180,175,180,-48,-48,-46,-46], [136,108,172,10,175,180,175,180,-8,-8,-6,-6], 3600],
+    rev_plank:     ['floor', 'ELEVA CADERA ↑', 'LÍNEA + GLÚTEOS', ['h','s'], [138,112,-160,15,92,92,88,88,24,24,26,26], [138,104,-166,15,90,90,88,88,18,18,20,20], 2600],
+    handstand_wall:['wall', 'PECHO A PARED', 'FLOTA CON DEDOS', ['wF','s','h'], [166,70,88,-10,92,90,90,90,-84,-82,-86,-84], [164,70,90,-10,90,90,90,90,-90,-90,-90,-90], 2600],
+    handstand_free:['floor', 'PLOMADA VERTICAL', 'EQUILIBRIO DEDOS', ['wF','s'], [140,70,90,-10,90,90,90,90,-90,-90,-90,-90], [142,70,88,-10,92,90,92,90,-88,-88,-88,-88], 2600],
+    frog:          ['floor', 'RODILLAS EN CODOS', 'INCLINA Y DESPEGA', ['eF','wF'], [120,106,-14,15,112,86,108,88,30,132,34,136], [128,96,-6,15,104,88,100,90,22,145,26,148], 2600],
+    elbow_lever:   ['floor', 'CLAVA CODOS', 'EXTIENDE PIERNAS', ['eF','h','aF'], [134,104,-4,10,126,90,122,90,155,70,158,74], [138,102,-2,10,130,90,126,90,178,178,180,180], 2800],
+    pushup_def:    ['paralelas', 'ARRIBA', 'DÉFICIT PROFUNDO', ['s','eF'], [126,104,-22,12,92,90,96,92,158,158,160,160], [126,124,-6,10,140,86,144,88,168,168,170,170], 2600],
+    pseudo_planche:['floor', 'HOMBROS ADELANTE →', 'BAJA INCLINADO', ['wF','s'], [128,110,-16,12,108,106,112,108,162,162,164,164], [132,126,-6,12,150,100,154,102,170,170,172,172], 2600],
+    dips:          ['paralelas', 'SOPORTE ARRIBA', 'BAJADA 4s ↓', ['eF','s'], [140,74,-84,6,92,90,88,90,94,104,90,100], [140,94,-74,10,148,88,144,90,98,118,94,114], 3200],
+    pike_push:     ['floor', 'V INVERTIDA', 'CABEZA AL TRIÁNGULO', ['s','eF'], [124,62,48,10,88,90,92,90,118,122,122,126], [132,76,42,10,138,88,142,90,124,132,128,136], 2600],
+    hammer_curl:   ['floor', 'BRAZO RECTO', 'CURL NEUTRO ↑', ['eF','wF'], [140,92,-90,0,88,84,94,92,90,90,92,92], [140,92,-90,0,86,-38,94,92,90,90,92,92], 2200],
+    bridge:        ['floor', 'EMPUJE ARCO', 'ABRE HOMBROS ←', ['s','h'], [146,82,-145,-20,108,94,104,94,48,84,52,88], [140,74,-152,-20,98,90,94,90,46,86,50,90], 2600],
+    cartwheel:     ['floor', 'ENTRADA', 'VERTICAL ABIERTA', ['wF','aF','aB'], [108,96,-68,0,-35,-35,-45,-45,68,72,118,122], [140,72,90,0,96,94,84,86,-122,-122,-58,-58], 2400],
+    macaco:        ['floor', 'CUCLILLAS + MANO', 'ARCO SEGURO', ['wF','h'], [164,116,-110,15,132,110,-40,-45,44,118,48,122], [140,72,90,0,92,90,88,90,-118,-132,-104,-118], 2600],
+    handspring:    ['floor', 'CARGA ABAJO', 'SALTO TUCK ↑', ['kF','h'], [140,104,-78,6,118,105,124,110,48,118,52,122], [140,68,-90,0,40,15,48,20,-18,112,-14,116], 1800],
+    side_plank:    ['floor', 'LÍNEA LATERAL', 'ELEVA PIERNA ↑', ['h','eF'], [138,114,-14,0,90,0,-90,-90,164,164,166,166], [138,112,-14,0,90,0,-90,-90,182,182,166,166], 2400],
+    flag_hold:     ['pole', 'AGARRE POSTE', 'DESPEGA TUCK', ['wF','wB','s'], [146,102,-92,0,148,148,-146,-146,88,92,92,94], [166,86,-132,0,152,152,-158,-158,36,118,42,122], 2600],
+    hollow:        ['floor', 'HOLLOW ACTIVO', 'LUMBAR PEGADA', ['h','s'], [138,136,-168,15,-162,-160,-164,-162,-12,-12,-10,-10], [138,138,-166,15,-158,-156,-160,-158,-15,-15,-13,-13], 2600],
+    warmup:        ['floor', 'BRAZOS ABAJO', 'APERTURA HOMBROS ↑', ['s'], [140,92,-90,0,115,105,65,75,96,94,84,86], [140,92,-90,0,-140,-135,-40,-45,96,94,84,86], 2200],
+    wrists:        ['floor', '4 APOYOS ATRÁS', 'BALANCEO ADELANTE →', ['wF'], [114,104,-8,10,84,88,88,90,94,178,98,178], [126,104,-6,10,104,96,108,98,84,178,88,178], 2400],
+    stretch_up:    ['floor', 'INHALA', 'HUNDE PECHO ↓', ['s'], [104,94,18,10,20,12,24,14,90,178,94,178], [104,94,28,10,12,6,16,8,90,178,94,178], 3000],
+    stretch_low:   ['floor', 'ESPALDA LARGA', 'ABDOMEN A MUSLOS', ['h','kF'], [104,134,-65,10,28,24,32,28,0,0,2,2], [104,134,-28,10,12,10,16,14,0,0,2,2], 3000]
+  };
+
+  function drawProp(prop, t) {
+    var fl = '<line x1="12" y1="140" x2="268" y2="140" stroke="#27272A" stroke-width="1.5"/>';
+    if (prop === 'bar') return '<line x1="74" y1="30" x2="206" y2="30" stroke="#52525B" stroke-width="4" stroke-linecap="round"/>';
+    if (prop === 'bar_low') return fl + '<line x1="118" y1="68" x2="208" y2="68" stroke="#52525B" stroke-width="4" stroke-linecap="round"/>';
+    if (prop === 'paralelas') return fl + '<rect x="106" y="112" width="14" height="28" rx="2" fill="#27272A" stroke="#52525B"/><rect x="160" y="112" width="14" height="28" rx="2" fill="#27272A" stroke="#52525B"/>';
+    if (prop === 'wall') return fl + '<rect x="186" y="14" width="10" height="126" fill="#27272A" stroke="#3F3F46"/>';
+    if (prop === 'bench') return fl + '<rect x="52" y="116" width="176" height="9" rx="2.5" fill="#27272A" stroke="#52525B"/>';
+    if (prop === 'bench_low') return fl + '<rect x="58" y="110" width="44" height="30" rx="2.5" fill="#27272A" stroke="#52525B"/>';
+    if (prop === 'pole') return fl + '<rect x="96" y="14" width="7" height="126" rx="2" fill="#3F3F46" stroke="#52525B"/>';
+    if (prop === 'sled') return fl + '<line x1="68" y1="136" x2="122" y2="108" stroke="#52525B" stroke-width="7" stroke-linecap="round"/><line x1="176" y1="48" x2="196" y2="82" stroke="#71717A" stroke-width="5" stroke-linecap="round"/>';
+    if (prop === 'water') {
+      var w = Math.sin(t * Math.PI * 2) * 4;
+      return '<path d="M-10 86 Q25 ' + (82 + w).toFixed(1) + ' 60 86 T130 86 T200 86 T270 86 T300 86" fill="none" stroke="#3F3F46" stroke-width="1.6"/>';
+    }
+    return fl;
+  }
+
+  function solveFK(arr) {
+    var hx = arr[0], hy = arr[1], tD = arr[2], hOff = arr[3];
+    var sx = hx + Math.cos(tD * RAD) * SEG.torso, sy = hy + Math.sin(tD * RAD) * SEG.torso;
+    var hAng = (tD + hOff) * RAD;
+    var headX = sx + Math.cos(hAng) * (SEG.headR + 5), headY = sy + Math.sin(hAng) * (SEG.headR + 5);
+    var gazeX = headX + Math.cos(hAng + 1.2) * 3.2, gazeY = headY + Math.sin(hAng + 1.2) * 3.2;
+    function limb(ox, oy, d1, l1, d2, l2) {
+      var mx = ox + Math.cos(d1 * RAD) * l1, my = oy + Math.sin(d1 * RAD) * l1;
+      return { m: [mx, my], e: [mx + Math.cos(d2 * RAD) * l2, my + Math.sin(d2 * RAD) * l2] };
+    }
+    var armF = limb(sx, sy, arr[4], SEG.uArm, arr[5], SEG.lArm);
+    var armB = limb(sx, sy, arr[6], SEG.uArm, arr[7], SEG.lArm);
+    var legF = limb(hx, hy, arr[8], SEG.uLeg, arr[9], SEG.lLeg);
+    var legB = limb(hx, hy, arr[10], SEG.uLeg, arr[11], SEG.lLeg);
+    return {
+      h: [hx, hy], s: [sx, sy], head: [headX, headY], gaze: [gazeX, gazeY],
+      eF: armF.m, wF: armF.e, eB: armB.m, wB: armB.e,
+      kF: legF.m, aF: legF.e, kB: legB.m, aB: legB.e
+    };
+  }
+
+  var animUid = 0, anims = [], rafOn = false;
+  function renderFKBox(poseKey) {
+    var id = 'fk-' + (++animUid);
+    return '<div class="fk-box">' +
+      '<svg id="' + id + '" data-fk="' + esc(poseKey) + '" viewBox="0 0 280 155" xmlns="http://www.w3.org/2000/svg"></svg>' +
+      '<span id="' + id + '-ph" class="fk-phase">FASE</span>' +
+      '<div class="fk-ctrls">' +
+        '<button class="fk-btn" data-action="fk-spd" data-id="' + id + '">1×</button>' +
+        '<button class="fk-btn" data-action="fk-tog" data-id="' + id + '">⏸</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function paintFK(entry, normT) {
+    var d = entry.def, pA = d[4], pB = d[5];
+    var phase = 0.5 - 0.5 * Math.cos(normT * Math.PI * 2);
+    var cur = [];
+    for (var i = 0; i < 12; i++) cur.push(pA[i] + (pB[i] - pA[i]) * phase);
+    var j = solveFK(cur), focus = d[3];
+    function ln(a, b, col, w) {
+      return '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+    }
+    function dot(pt, k) {
+      var on = focus.indexOf(k) !== -1;
+      return '<circle cx="' + pt[0].toFixed(1) + '" cy="' + pt[1].toFixed(1) + '" r="' + (on ? 3.4 : 1.9) + '" fill="' + (on ? '#10B981' : '#A1A1AA') + '"/>';
+    }
+    var html = '<defs><pattern id="g-' + entry.id + '" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#151519" stroke-width="0.8"/></pattern></defs>' +
+      '<rect width="280" height="155" fill="url(#g-' + entry.id + ')"/>' +
+      drawProp(d[0], normT) +
+      ln(j.s, j.eB, '#52525B', 3.2) + ln(j.eB, j.wB, '#52525B', 3.2) +
+      ln(j.h, j.kB, '#52525B', 3.2) + ln(j.kB, j.aB, '#52525B', 3.2) +
+      ln(j.h, j.s, '#F4F4F5', 4.2) +
+      ln(j.s, j.eF, '#F4F4F5', 3.8) + ln(j.eF, j.wF, '#F4F4F5', 3.8) +
+      ln(j.h, j.kF, '#F4F4F5', 3.8) + ln(j.kF, j.aF, '#F4F4F5', 3.8) +
+      dot(j.h, 'h') + dot(j.s, 's') + dot(j.eF, 'eF') + dot(j.wF, 'wF') + dot(j.wB, 'wB') + dot(j.kF, 'kF') + dot(j.aF, 'aF') + dot(j.aB, 'aB') +
+      '<circle cx="' + j.head[0].toFixed(1) + '" cy="' + j.head[1].toFixed(1) + '" r="' + SEG.headR + '" fill="#121215" stroke="#F4F4F5" stroke-width="2.1"/>' +
+      '<circle cx="' + j.gaze[0].toFixed(1) + '" cy="' + j.gaze[1].toFixed(1) + '" r="1.8" fill="#10B981"/>';
+    entry.el.innerHTML = html;
+    if (entry.phEl) entry.phEl.textContent = 'FASE: ' + (phase < 0.5 ? d[1] : d[2]);
+  }
+
+  function tickAnims(ts) {
+    for (var i = anims.length - 1; i >= 0; i--) {
+      var a = anims[i];
+      if (!document.body.contains(a.el)) { anims.splice(i, 1); continue; }
+      if (a.play) {
+        var dt = a.last ? Math.min(60, ts - a.last) : 0;
+        a.elapsed = (a.elapsed + dt * a.spd) % a.def[6];
+        paintFK(a, a.elapsed / a.def[6]);
+      }
+      a.last = ts;
+    }
+    if (anims.length) requestAnimationFrame(tickAnims); else rafOn = false;
+  }
+
+  function mountAnims() {
+    var nodes = document.querySelectorAll('svg[data-fk]');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i], exists = false;
+      for (var j = 0; j < anims.length; j++) if (anims[j].el === el) { exists = true; break; }
+      if (exists) continue;
+      var def = FK[el.getAttribute('data-fk')] || FK.warmup;
+      var entry = { id: el.id, el: el, phEl: document.getElementById(el.id + '-ph'), def: def, play: true, spd: 1, elapsed: 0, last: 0 };
+      paintFK(entry, 0); anims.push(entry);
+    }
+    if (anims.length && !rafOn) { rafOn = true; requestAnimationFrame(tickAnims); }
+  }
+
+  // =========================================================================
+  // 4. 5 SYNCHRONIZED LADDERS
+  // =========================================================================
+  var LADDERS = {
+    muscleup: {
+      id: 'muscleup', name: 'Muscle Up (Barra Fija)', vidKey: 'muscleup',
+      levels: [
+        { lv: 1, title: 'Dominadas estrictas al pecho', sets: 4, target: '6–10 reps', goal: '4×10 limpias', val: 10, unit: 'r', rest: 150, pose: 'pullup', why: 'Construye la fuerza base de tirón necesaria antes de buscar explosividad.', steps: ['Agarre prono al ancho de hombros.', 'Activa escápulas y jala llevando el pecho a la barra.', 'Baja hasta estirar codos por completo.'], ok: 'Codos a 45° hacia el frente, pecho toca la barra.', no: 'Balancear piernas o hacer medias repeticiones.', fail: 'Si no llegas a 6 reps, haz negativas de 4s o usa banda.' },
+        { lv: 2, title: 'Dominadas explosivas al pecho', sets: 4, target: '6 reps', goal: '4×6 pecho alto', val: 6, unit: 'r', rest: 180, pose: 'explosive_pull', why: 'Desarrolla velocidad de despegue para superar la barra.', steps: ['Cuelgue activo con tensión.', 'Jala con máxima intención de velocidad hasta pecho alto.', 'Controla la bajada sin perder ritmo.'], ok: 'Máxima velocidad desde el primer centímetro.', no: 'Llegar al fallo; corta la serie si pierdes velocidad.', fail: 'Descansa 3 min completos o baja a 4 reps explosivas.' },
+        { lv: 3, title: 'Dominadas explosivas al abdomen', sets: 4, target: '4–5 reps', goal: '4×5 esternón/abdomen', val: 5, unit: 'r', rest: 180, pose: 'explosive_pull', why: 'Genera la altura exacta donde ocurre la transición.', steps: ['Jala en ligera curva en C hacia atrás.', 'Busca tocar esternón o abdomen alto con la barra.'], ok: 'Empuja la barra ligeramente atrás al subir.', no: 'Abrir los codos hacia afuera a 90°.', fail: 'Trabaja series de 3 reps súper explosivas.' },
+        { lv: 4, title: 'Transición negativa lenta (4s)', sets: 4, target: '5×4s', goal: '4×5 bajadas de 4s', val: 5, unit: 'r', rest: 180, pose: 'muscleup_neg', why: 'Enseña a muñecas y hombros el paso de fondo a dominada.', steps: ['Sube con salto o caja arriba de la barra.', 'Pega el pecho a la barra y baja en 4 segundos rotando muñecas.'], ok: 'Control total en el punto medio de la barra.', no: 'Desplomarte de golpe al pasar los codos.', fail: 'Usa una barra más baja con apoyo ligero de pies.' },
+        { lv: 5, title: 'Muscle Up con banda o kip suave', sets: 3, target: '3 reps', goal: '3×3 consistentes', val: 3, unit: 'r', rest: 180, pose: 'muscleup', why: 'Integra el tirón explosivo y la transición en un solo movimiento.', steps: ['Pequeño balanceo adelante, jala al volver atrás.', 'Inclina el pecho sobre la barra y empuja arriba.'], ok: 'Ambas muñecas rotan al mismo tiempo.', no: 'Subir primero un codo y luego el otro (chicken wing).', fail: 'Usa una banda de mayor resistencia para pulir simetría.' },
+        { lv: 6, title: 'Muscle Up Estricto', sets: 3, target: '2–3 reps', goal: 'Dominado', val: 3, unit: 'r', rest: 180, pose: 'muscleup', why: 'Habilidad completa en barra fija.', steps: ['Tirón explosivo limpio, transición simétrica y bloqueo arriba.'], ok: 'Control total en subida y bajada.', no: 'Patear con las rodillas.', fail: 'Mantén 1-2 reps limpias por serie.' }
+      ]
+    },
+    dragon: {
+      id: 'dragon', name: 'Dragon Flag', vidKey: 'dragon',
+      levels: [
+        { lv: 1, title: 'Elevación de piernas acostado', sets: 3, target: '15 reps', goal: '3×15 lentas', val: 15, unit: 'r', rest: 90, pose: 'dragon_leg', why: 'Fortalece el core anterior protegiendo la zona lumbar.', steps: ['Acostado en banco, agárrate detrás de la cabeza.', 'Sube piernas a 90° y baja lento sin despegar la lumbar.'], ok: 'Espalda baja 100% pegada al banco.', no: 'Arquear la espalda baja al bajar.', fail: 'Dobla ligeramente las rodillas si se despega la lumbar.' },
+        { lv: 2, title: 'Vela / Candlestick vertical', sets: 3, target: '12 reps', goal: '3×12 controladas', val: 12, unit: 'r', rest: 90, pose: 'dragon_candle', why: 'Enseña a elevar la cadera en vertical usando abdomen y dorsales.', steps: ['Mantén piernas verticales arriba.', 'Despega la cadera hacia el techo y baja vértebra a vértebra.'], ok: 'Empuje estrictamente vertical.', no: 'Patear hacia atrás sobre la cara.', fail: 'Haz el recorrido más corto pero sin impulso.' },
+        { lv: 3, title: 'Negativa en Tuck (5s)', sets: 4, target: '6×5s', goal: '4×6 bajadas de 5s', val: 6, unit: 'r', rest: 120, pose: 'dragon_tuck', why: 'Primera carga real de Dragon Flag con palanca corta.', steps: ['Sube a vela apoyado en omóplatos.', 'Recoge rodillas al pecho y baja en 5 segundos.'], ok: 'Apoyo en omóplatos, NUNCA en el cuello.', no: 'Soltarte rápido antes de llegar abajo.', fail: 'Haz bajadas de 3s hasta ganar control.' },
+        { lv: 4, title: 'Negativa a 1 pierna', sets: 4, target: '5/lado', goal: '4×5 por lado (4s)', val: 5, unit: 'r', rest: 120, pose: 'dragon_full', why: 'Aumenta la palanca de forma progresiva.', steps: ['Desde vela, estira una pierna y mantén la otra recogida.', 'Baja lento en 4s manteniendo la cadera recta.'], ok: 'Cadera completamente alineada.', no: 'Doblar la cadera en ángulo.', fail: 'Alterna piernas en cada serie.' },
+        { lv: 5, title: 'Negativa Straddle (en V)', sets: 4, target: '5 reps', goal: '4×5 bajadas de 4s', val: 5, unit: 'r', rest: 120, pose: 'dragon_full', why: 'Acorta ligeramente la palanca con ambas piernas estiradas.', steps: ['Abre ambas piernas rectas en V.', 'Baja el cuerpo como una tabla en 4s.'], ok: 'Glúteos y abdomen apretados al máximo.', no: 'Flexionar la cadera al final.', fail: 'Abre un poco más la V para facilitar el control.' },
+        { lv: 6, title: 'Negativa completa cuerpo recto', sets: 4, target: '5×5s', goal: '4×5 bajadas de 5s', val: 5, unit: 'r', rest: 120, pose: 'dragon_full', why: 'Último paso antes de la repetición completa.', steps: ['Cuerpo 100% recto desde omóplatos hasta puntas de pies.', 'Desciende en 5 segundos constantes.'], ok: 'Línea rígida de principio a fin.', no: 'Dejar caer la cadera antes que los pies.', fail: 'Baja a 3 reps limpias por serie.' },
+        { lv: 7, title: 'Dragon Flag Completa', sets: 4, target: '4–5 reps', goal: 'Dominado', val: 4, unit: 'r', rest: 150, pose: 'dragon_full', why: 'Control total de subida y bajada.', steps: ['Baja recto y vuelve a subir sin doblar la cadera.'], ok: 'Tensión total de dorsales y core.', no: 'Patear para iniciar la subida.', fail: 'Combina 2 completas + 2 negativas.' }
+      ]
+    },
+    lsit: {
+      id: 'lsit', name: 'L-Sit (Orden Corregido)', vidKey: 'lsit',
+      levels: [
+        { lv: 1, title: 'Soporte elevado (paralelas)', sets: 3, target: '30s', goal: '3×30s firmes', val: 30, unit: 's', rest: 90, pose: 'lsit_sup', why: 'Fortalece la depresión escapular que sostiene todo el L-Sit.', steps: ['Manos en paralelas o dos sillas firmes.', 'Empuja hombros fuerte hacia abajo, lejos de las orejas.'], ok: 'Codos 100% bloqueados y cuello largo.', no: 'Hundir el cuello entre los hombros.', fail: 'Divide en series de 15–20s.' },
+        { lv: 2, title: 'Paralelas: 1 pie arriba', sets: 4, target: '15s/lado', goal: '4×15s por pierna', val: 15, unit: 's', rest: 90, pose: 'lsit_tuck', why: 'Introduce la compresión abdominal sin sobrecargar.', steps: ['Sube una pierna extendida y apoya suavemente el otro talón.'], ok: 'Espalda recta y empuje constante.', no: 'Inclinarte demasiado atrás.', fail: 'Flexiona un poco la rodilla elevada.' },
+        { lv: 3, title: 'Paralelas: Tuck L-Sit', sets: 4, target: '20s', goal: '4×20s', val: 20, unit: 's', rest: 90, pose: 'lsit_tuck', why: 'Suspensión completa del peso corporal.', steps: ['Empuja fuerte y lleva ambas rodillas al pecho.'], ok: 'Rodillas bien pegadas al torso.', no: 'Dejar caer los pies.', fail: 'Haz 6 series de 10s.' },
+        { lv: 4, title: 'Paralelas: L-Sit completo', sets: 4, target: '15s', goal: '4×15s', val: 15, unit: 's', rest: 90, pose: 'lsit_full', why: 'L-Sit completo con margen libre para los pies.', steps: ['Extiende ambas piernas al frente a 90° con puntas estiradas.'], ok: 'Cuádriceps apretados al máximo.', no: 'Doblar rodillas.', fail: 'Mantén 10s y suma 5s en tuck.' },
+        { lv: 5, title: 'Suelo: Tuck L-Sit', sets: 4, target: '15s', goal: '4×15s', val: 15, unit: 's', rest: 90, pose: 'lsit_tuck', why: 'Transfiere la depresión escapular al suelo plano.', steps: ['Palmas en el suelo junto a caderas, empuja y despega glúteos y pies.'], ok: 'Empuje escapular brutal.', no: 'Encoger los hombros.', fail: 'Apoya solo las yemas de los dedos atrás para ganar altura.' },
+        { lv: 6, title: 'Suelo: 1 pierna estirada', sets: 4, target: '12s/lado', goal: '4×12s por lado', val: 12, unit: 's', rest: 90, pose: 'lsit_full', why: 'Prepara la compresión final en suelo.', steps: ['Una pierna extendida al frente sin tocar el suelo, la otra en tuck.'], ok: 'Talón despegado en todo momento.', no: 'Rozar el piso con el pie.', fail: 'Estira la pierna solo 5s y vuelve a tuck.' },
+        { lv: 7, title: 'L-Sit Completo en Suelo', sets: 3, target: '10–15s', goal: '3×15s', val: 15, unit: 's', rest: 120, pose: 'lsit_full', why: 'Dominio total de compresión y empuje.', steps: ['Ambas piernas rectas en el aire desde el suelo.'], ok: 'Respiración corta sin soltar el core.', no: 'Flexionar codos.', fail: 'Haz series de 8–10s limpias.' }
+      ]
+    },
+    handstand: {
+      id: 'handstand', name: 'Parada de Manos (Handstand)', vidKey: 'handstand',
+      levels: [
+        { lv: 1, title: 'Pecho a la pared (Hollow)', sets: 4, target: '30s', goal: '4×30s respirando', val: 30, unit: 's', rest: 90, pose: 'handstand_wall', why: 'Construye línea recta y tolerancia a estar invertido.', steps: ['Sube caminando con pies por la pared.', 'Acerca nariz y puntas a la pared apretando abdomen.', 'Respira continuo por nariz/boca.'], ok: 'Respira siempre para evitar presión en la cabeza.', no: 'Aguantar el aire o arquear la espalda en banana.', fail: 'Baja a 15–20s y descansa 90s.' },
+        { lv: 2, title: 'Salidas Pirouette Bail', sets: 5, target: '5 salidas', goal: '5 seguidas sin miedo', val: 5, unit: 'r', rest: 60, pose: 'cartwheel', why: 'Elimina el miedo a pasarte hacia atrás en el libre.', steps: ['Desde pecho a pared, da un paso lateral con una mano y gira bajando como medialuna.'], ok: 'Aterrizaje suave sobre ambos pies.', no: 'Dejarte caer de espalda.', fail: 'Practica más lejos de la pared.' },
+        { lv: 3, title: 'Heel Pulls (espalda a pared)', sets: 4, target: '8s libre', goal: '5–8s repetidos', val: 8, unit: 's', rest: 75, pose: 'handstand_wall', why: 'Enseña a frenar el equilibrio con las yemas de los dedos.', steps: ['Espalda a pared, despega talones presionando fuerte con los dedos.'], ok: 'Micro-ajustes solo desde los dedos.', no: 'Patear para despegarte.', fail: 'Mantén 3–4s y vuelve suave.' },
+        { lv: 4, title: 'Toe Pulls (pecho a pared)', sets: 4, target: '8s libre', goal: '5–8s repetidos', val: 8, unit: 's', rest: 75, pose: 'handstand_wall', why: 'Enseña a corregir cuando te caes hacia las palmas.', steps: ['Pecho a pared, despega puntas llevando peso ligero hacia la base de la palma.'], ok: 'Cuerpo rígido en Hollow.', no: 'Doblar los codos.', fail: 'Practica despegues cortos de 3s.' },
+        { lv: 5, title: 'Handstand Libre', sets: 5, target: '15–30s', goal: '15–30s consistentes', val: 15, unit: 's', rest: 90, pose: 'handstand_free', why: 'Equilibrio invertido autónomo.', steps: ['Pateo suave buscando línea vertical y frena con dedos.'], ok: 'Mirada fija entre las manos.', no: 'Patear con fuerza bruta.', fail: 'Vuelve 2 series a Heel Pulls para recalibrar.' }
+      ]
+    },
+    elbow: {
+      id: 'elbow', name: 'Rana → Elbow Lever', vidKey: 'elbow',
+      levels: [
+        { lv: 1, title: 'Postura de la Rana (Frog Stand)', sets: 4, target: '25s', goal: '4×25s', val: 25, unit: 's', rest: 90, pose: 'frog', why: 'Desarrolla equilibrio en manos y fuerza de muñecas.', steps: ['Apoya rodillas en la parte externa de tus codos.', 'Mira ligeramente al frente e inclínate hasta despegar pies.'], ok: 'Inclina suave hasta que los pies floten solos.', no: 'Saltar para subir o mirar hacia abajo.', fail: 'Pon un cojín delante de tu cara para perder el miedo.' },
+        { lv: 2, title: 'Elbow Lever en Tuck', sets: 4, target: '15s', goal: '4×15s', val: 15, unit: 's', rest: 90, pose: 'elbow_lever', why: 'Aprende a apoyar el torso sobre los codos clavados.', steps: ['Dedos hacia afuera, clava codos debajo del abdomen/costillas.', 'Inclínate adelante y despega rodillas recogidas.'], ok: 'Abdomen firme sobre los codos.', no: 'Dejar que los codos resbalen hacia afuera.', fail: 'Prueba con las manos ligeramente más juntas.' },
+        { lv: 3, title: 'Elbow Lever Completo', sets: 4, target: '15s', goal: '4×15s', val: 15, unit: 's', rest: 90, pose: 'elbow_lever', why: 'Truco completo con piernas extendidas paralelas al suelo.', steps: ['Desde Tuck, estira ambas piernas atrás apretando glúteos y abdomen.'], ok: 'Cuerpo completamente horizontal.', no: 'Dejar caer los pies.', fail: 'Estira primero una pierna y luego la otra.' },
+        { lv: 4, title: 'Bonus: Tuck Planche', sets: 4, target: '10s', goal: '4×10s', val: 10, unit: 's', rest: 120, pose: 'pseudo_planche', why: 'Base real de planche con brazos rectos.', steps: ['Brazos 100% bloqueados, inclina hombros muy adelante y despega rodillas.'], ok: 'Codos completamente estirados.', no: 'Doblar codos para facilitar.', fail: 'Practica Planche Leans con pies en el suelo 20s.' }
+      ]
+    }
+  };
+
+  // =========================================================================
+  // 5. SHARED CHECKLIST FACTORIES (Injected inside each day, never shown separately)
+  // =========================================================================
+  function mkWarmup(prefix) {
+    return {
+      id: prefix + '-wu', phase: 'Calentamiento', mode: 'checklist', hasTimer: true, defTimer: 30,
+      name: 'Calentamiento y Muñecas', meta: '15 min · 4 bloques', pose: 'warmup', vidKey: 'warmup',
+      why: 'Lubrica articulaciones, protege muñecas y activa el core antes de cargar.',
+      steps: ['Sube temperatura 3 min.', 'Moviliza hombros, escápulas, codos, cadera y tobillos.', 'Haz la rutina de muñecas en 4 apoyos.', 'Activa core con Hollow + Invertida.'],
+      ok: 'Controlado y sin dolor agudo.', no: 'Estiramientos estáticos largos en frío.', fail: 'Si sientes rigidez en muñecas, repite los círculos en 4 apoyos.',
+      subs: [
+        { id: 'c', text: 'Cardio suave: cuerda o jumping jacks (3 min)', sec: 60, pose: 'handspring', vidKey: 'warmup', why: 'Sube pulso y temperatura.', steps: ['3 minutos continuos suaves.'], ok: 'Ritmo cómodo.', no: 'Agotarte.' },
+        { id: 'm', text: 'Movilidad articular: hombros, escápulas, codos, cadera, tobillos (5 min)', sec: 30, pose: 'warmup', vidKey: 'warmup', why: 'Prepara el rango de movimiento.', steps: ['10 círculos/dislocaciones, 10 scapular pull/push, 10 gato-camello, 12 tobillos en pared.'], ok: 'Giros amplios y lentos.', no: 'Rebotar.' },
+        { id: 'w', text: 'Rutina segura de muñecas en 4 apoyos (5 min)', sec: 25, pose: 'wrists', vidKey: 'wrists', why: 'Protege muñecas para handstand, L-sit y empuje.', steps: ['Rodillas en el piso: balanceos (15), círculos (10/lado), dedos a rodillas (25s), palm lifts (15), dorso suave (10).'], ok: 'Dosifica el peso con tus rodillas.', no: 'Cargar peso completo sobre el dorso en frío.' },
+        { id: 'a', text: 'Activación core: 20s Hollow + 20s Plancha Invertida (2 min)', sec: 20, pose: 'hollow', vidKey: 'hollow', why: 'Conecta el abdomen antes de las habilidades.', steps: ['20s Hollow lumbar pegada + 20s Plancha Invertida glúteos firmes.'], ok: 'Tensión limpia.', no: 'Arquear lumbar.' }
+      ]
+    };
+  }
+  function mkFlexUp(prefix) {
+    return {
+      id: prefix + '-fu', phase: 'Flexibilidad', mode: 'checklist', hasTimer: true, defTimer: 45,
+      name: 'Flexibilidad Tren Superior', meta: '15 min · 45–60s por postura', pose: 'stretch_up', vidKey: 'stretch_up',
+      why: 'Abre pecho y hombros para Handstand, Puente y Mariposa.',
+      steps: ['Mantén cada postura 45–60s respirando profundo.', 'Al exhalar cede 1 cm más sin rebotes.'],
+      ok: 'Tensión tolerable y respiración lenta.', no: 'Dolor punzante en la articulación.', fail: 'Reduce ligeramente el ángulo si tira demasiado.',
+      subs: [
+        { id: 'p', text: 'Pecho en marco de puerta (45s por lado)', sec: 45, pose: 'stretch_up', vidKey: 'stretch_up', why: 'Libera el pectoral tras empujes y natación.', steps: ['Antebrazo en marco, gira torso al lado opuesto 45s.'], ok: 'Hombro relajado abajo.', no: 'Forzar pinchazo anterior.' },
+        { id: 'pu', text: 'Postura del cachorro / Puppy Pose (60s)', sec: 60, pose: 'stretch_up', vidKey: 'stretch_up', why: 'Clave para abrir hombros en Handstand y Mariposa.', steps: ['Rodillas en piso, cadera arriba, hunde pecho al suelo.'], ok: 'Codos estirados.', no: 'Doblar brazos.' },
+        { id: 'd', text: 'Dorsales colgado o en poste (45s)', sec: 45, pose: 'dead_hang', vidKey: 'stretch_up', why: 'Descomprime espalda y axilas.', steps: ['Cuélgate relajado o tira cadera atrás agarrado de un poste.'], ok: 'Cuello relajado.', no: 'Tensar trapecios.' },
+        { id: 'a', text: 'Antebrazos palma arriba y abajo (30s c/u)', sec: 30, pose: 'wrists', vidKey: 'wrists', why: 'Recupera flexores y extensores.', steps: ['Brazo recto al frente, jala dedos atrás 30s y abajo 30s.'], ok: 'Codo bloqueado.', no: 'Tirones bruscos.' }
+      ]
+    };
+  }
+  function mkFlexLow(prefix) {
+    return {
+      id: prefix + '-fl', phase: 'Flexibilidad', mode: 'checklist', hasTimer: true, defTimer: 60,
+      name: 'Flexibilidad Tren Inferior', meta: '15 min · 60s por postura', pose: 'stretch_low', vidKey: 'stretch_low',
+      why: 'Indispensable para L-Sit en suelo, sentadillas profundas y Puente.',
+      steps: ['Mantén 60s cada postura respirando profundo.'],
+      ok: 'Espalda larga inclinando desde la cadera.', no: 'Encorvar el cuello para llegar más lejos.', fail: 'Flexiona un poco las rodillas en Pica si tiran los nervios.',
+      subs: [
+        { id: 'ps', text: 'Estocada de psoas / Couch Stretch (60s/lado)', sec: 60, pose: 'bulgarian', vidKey: 'stretch_low', why: 'Abre flexores de cadera.', steps: ['Rodilla trasera en piso, aprieta glúteo y empuja cadera adelante.'], ok: 'Glúteo activo.', no: 'Arquear lumbar.' },
+        { id: 'pk', text: 'Pica sentado / Pike Stretch (60s)', sec: 60, pose: 'stretch_low', vidKey: 'stretch_low', why: 'Obligatorio para sacar L-Sit.', steps: ['Piernas rectas, busca pegar abdomen a los muslos.'], ok: 'Espalda recta.', no: 'Encorvar espalda alta.' },
+        { id: 'ma', text: 'Mariposa / Butterfly Stretch (60s)', sec: 60, pose: 'abductor', vidKey: 'stretch_low', why: 'Abre aductores y cadera.', steps: ['Plantas juntas, empuja rodillas suave al suelo.'], ok: 'Espalda erguida.', no: 'Rebotes.' },
+        { id: 'pa', text: 'Pancake piernas abiertas en V (60s)', sec: 60, pose: 'stretch_low', vidKey: 'stretch_low', why: 'Mejora apertura para Straddle y acrobacias.', steps: ['Sentado en V, camina con manos adelante.'], ok: 'Rodillas apuntando arriba.', no: 'Dejar caer pies adentro.' },
+        { id: 'co', text: 'Postura de la Cobra (45s)', sec: 45, pose: 'bridge', vidKey: 'bridge', why: 'Prepara extensión dorsal para el Puente.', steps: ['Boca abajo, extiende pecho arriba mirando al frente.'], ok: 'Hombros lejos de orejas.', no: 'Apretar lumbar en exceso.' }
+      ]
+    };
+  }
+
+  // =========================================================================
+  // 6. FULL 7-DAY VACATION ROUTINE
+  // =========================================================================
+  var DAYS = [
+    {
+      id: 'lunes', short: 'LUN', name: 'Lunes', type: 'train', duration: '1h 50m',
+      title: 'Calistenia Tirón + Antebrazos',
+      exercises: [
+        mkWarmup('lun'),
+        { id: 'lun-mu', phase: 'Habilidades', mode: 'strength', ladder: 'muscleup', name: 'Progresión de Muscle Up' },
+        { id: 'lun-ls', phase: 'Habilidades', mode: 'strength', iso: true, ladder: 'lsit', name: 'Progresión de L-Sit' },
+        { id: 'lun-pu', phase: 'Fuerza', mode: 'strength', name: 'Dominadas Estrictas', sets: 4, target: '6–10 reps', rest: 150, pose: 'pullup', vidKey: 'pullup', why: 'Base de fuerza de espalda y bíceps.', steps: ['Agarre prono ancho de hombros.', 'Sube pecho a barra con codos a 45°.', 'Baja estirando por completo.'], ok: 'Codos a 45° adelante y rango completo.', no: 'Balancear piernas.', fail: 'Si bajas de 6 reps, completa con negativas lentas.' },
+        { id: 'lun-rw', phase: 'Fuerza', mode: 'strength', name: 'Remos Invertidos (Australian)', sets: 4, target: '10–12 reps', rest: 120, pose: 'row', vidKey: 'row', why: 'Fortalece espalda media y retracción escapular.', steps: ['Cuerpo rígido bajo barra baja.', 'Jala hasta tocar pecho con la barra.'], ok: 'Cuerpo recto como tabla.', no: 'Dejar caer la cadera.', fail: 'Flexiona las rodillas para facilitar.' },
+        { id: 'lun-hl', phase: 'Core', mode: 'strength', name: 'Elevaciones de piernas colgado', sets: 3, target: '8–12 reps', rest: 90, pose: 'hanging_leg', vidKey: 'hanging_leg', why: 'Core inferior y fuerza de agarre.', steps: ['Cuélgate quieto y sube piernas/rodillas enroscando pelvis.'], ok: 'Cero balanceo.', no: 'Columpiarte al bajar.', fail: 'Haz elevaciones de rodillas si falla el agarre.' },
+        { id: 'lun-pl', phase: 'Core', mode: 'strength', iso: true, defTimer: 35, name: 'Plancha brazos adelantados', sets: 3, target: '30–45s', rest: 60, pose: 'plank_long', vidKey: 'plank_long', why: 'Tensión abdominal profunda por palanca larga.', steps: ['Antebrazos más adelante que tus hombros.', 'Mete la cola apretando glúteos y abdomen.'], ok: 'Retroversión pélvica constante.', no: 'Hundir la zona lumbar.', fail: 'Acerca los codos 5 cm si pierdes la línea.' },
+        { id: 'lun-wc', phase: 'Antebrazos', mode: 'strength', name: 'Curl de muñeca sentado', sets: 3, target: '15–20 reps', rest: 60, pose: 'wrist_curl', vidKey: 'wrist_curl', why: 'Hipertrofia directa de flexores del antebrazo.', steps: ['Antebrazo fijo en muslo, deja rodar a dedos y sube flexionando.'], ok: 'Rango completo y pausa 1s arriba.', no: 'Despegar el antebrazo.', fail: 'Usa peso que te permita 15 reps limpias.' },
+        { id: 'lun-wr', phase: 'Antebrazos', mode: 'strength', name: 'Curl de muñeca inverso', sets: 3, target: '15–20 reps', rest: 60, pose: 'wrist_rev', vidKey: 'wrist_rev', why: 'Hipertrofia de extensores y salud del codo.', steps: ['Palma abajo, sube nudillos al techo controlado.'], ok: 'Peso ligero y bajada lenta.', no: 'Usar impulso de codos.', fail: 'Hazlo a 1 mano si fatiga demasiado.' },
+        { id: 'lun-dh', phase: 'Antebrazos', mode: 'strength', iso: true, defTimer: 45, name: 'Dead Hang (Cuelgue en barra)', sets: 3, target: '45–60s', rest: 90, pose: 'dead_hang', vidKey: 'dead_hang', why: 'Resistencia de agarre y descompresión de hombros.', steps: ['Cuélgate firme; al pasar 60s usa una toalla.'], ok: 'Agarre cerrado con pulgar.', no: 'Soltarte de golpe.', fail: 'Aguanta el 80% de tu máximo.' },
+        mkFlexUp('lun')
+      ]
+    },
+    {
+      id: 'martes', short: 'MAR', name: 'Martes', type: 'pool', duration: '1h 15m',
+      title: 'Natación 1 — Crol desde 0 + Ritmo', vidKey: 'crol',
+      blocks: [
+        { n: '01', title: 'Soltura: 200m Crol', meta: '4×50m · desc 25s', sum: 'Nado suave enfocado solo en exhalar continuo bajo el agua.', pose: 'crol', vidKey: 'crol', why: 'Evita ahogarte por acumulación de CO₂.', steps: ['Bota burbujas siempre bajo el agua.', 'Gira suave a respirar con un ojo sumergido.'], ok: 'Cabeza mirando al fondo.', no: 'Levantar la cabeza al frente.', fail: 'Descansa 35s entre 50m.' },
+        { n: '02', title: 'Técnica sin tabla (400m)', meta: '4×25m c/u · desc 30s', sum: 'Flecha · Patada lateral (2/lado) · Catch-Up · Puños cerrados.', pose: 'crol_kick', vidKey: 'crol', why: 'Corrige posición, rolido y agarre con codo alto sin material.', steps: ['4×25m Patada en flecha.', '4×25m Patada lateral.', '4×25m Catch-Up tocando mano adelante.', '4×25m Puños cerrados.'], ok: 'Patada corta desde cadera con tobillos sueltos.', no: 'Pedalear doblando rodillas.', fail: 'Haz 2×25m de cada drill las primeras sesiones.' },
+        { n: '03', title: 'Series de Ritmo (300–400m)', meta: '6–8×50m · desc 45s', sum: 'Ritmo fuerte 8/10 manteniendo la técnica limpia de los drills.', pose: 'crol', vidKey: 'crol', why: 'Acondicionamiento intenso sin perder forma.', steps: ['Nada 50m fuertes empujando hasta tocar el muslo.', 'Descansa 45s exactos.'], ok: 'Misma técnica que en los drills.', no: 'Acortar la brazada por cansancio.', fail: 'Empieza con 6×50m.' },
+        { n: '04', title: 'Enfriamiento (100m)', meta: '100m suave + hombros', sum: 'Espalda o crol muy lento y estiramiento de hombros afuera.', pose: 'stretch_up', vidKey: 'stretch_up', why: 'Baja pulso y suelta hombros.', steps: ['100m muy relajados y 2 min de estiramiento afuera.'], ok: 'Respiración profunda.', no: 'Salir sin enfriar.', fail: 'Nada de espalda si estás muy agitado.' }
+      ],
+      pillars: [
+        { title: '1. Posición horizontal (Mira al fondo)', pose: 'crol', vidKey: 'crol', why: 'Si subes la cabeza, las piernas se hunden como ancla.', steps: ['Mira directo al fondo, agua en la coronilla y abdomen en Hollow.'], ok: 'Caderas altas.', no: 'Mirar la pared de adelante.' },
+        { title: '2. Exhalación continua bajo el agua', pose: 'crol', vidKey: 'crol', why: 'Aguantar el aire te ahoga en 25m.', steps: ['Exhala continuo y gira solo para inhalar rápido.'], ok: 'Un ojo sumergido al respirar.', no: 'Levantar la cabeza.' },
+        { title: '3. Patada desde cadera', pose: 'crol_kick', vidKey: 'crol', why: 'Estabiliza sin gastar energía innecesaria.', steps: ['Piernas largas, tobillos relajados, espuma ligera.'], ok: 'Movimiento corto y rápido.', no: 'Doblar mucho las rodillas.' },
+        { title: '4. Brazada con codo alto hasta el muslo', pose: 'crol', vidKey: 'crol', why: 'De aquí sale el 80% de tu propulsión.', steps: ['Entra frente al hombro, agarra con codo alto y empuja hasta el muslo.'], ok: 'Recobro relajado.', no: 'Cruzar la mano frente a la cabeza.' },
+        { title: '5. Rolido (Rotación 30–45°)', pose: 'crol', vidKey: 'crol', why: 'Protege hombros y da mayor alcance.', steps: ['Rota torso y cadera hacia el brazo que se estira adelante.'], ok: 'Giro fluido desde el core.', no: 'Nadar plano como tabla.' }
+      ]
+    },
+    {
+      id: 'miercoles', short: 'MIÉ', name: 'Miércoles', type: 'train', duration: '1h 50m',
+      title: 'Gimnasio Pierna + Dragon Flag',
+      exercises: [
+        { id: 'mie-wu', phase: 'Calentamiento', mode: 'checklist', hasTimer: true, defTimer: 30, name: 'Calentamiento Pierna', meta: '10 min · Bici + Movilidad', pose: 'warmup', vidKey: 'warmup', why: 'Prepara rodillas, cadera y tobillos para carga pesada.', steps: ['5 min bici suave.', 'Movilidad de cadera 90/90 y tobillos.', '2 series de aproximación sin peso.'], ok: 'Entrar en calor progresivo.', no: 'Cargar pesado en frío.', fail: 'Dedica 2 min extra a tobillos si sientes rigidez.', subs: [
+          { id: 'b', text: 'Bici o caminata inclinada (5 min)', sec: 60, pose: 'warmup', vidKey: 'warmup', why: 'Lubrica rodillas.', steps: ['5 min ritmo suave.'], ok: 'Cadencia fluida.', no: 'Cansarte.' },
+          { id: 'm', text: 'Movilidad cadera/tobillos + 2 series sin peso (5 min)', sec: 30, pose: 'bulgarian', vidKey: 'warmup', why: 'Activa glúteos y cuádriceps.', steps: ['10 reps sin peso controladas.'], ok: 'Rango profundo.', no: 'Prisa.' }
+        ]},
+        { id: 'mie-bu', phase: 'Fuerza', mode: 'strength', kg: true, name: 'Sentadilla Búlgara con mancuernas', sets: 4, target: '8–10/lado', rest: 120, pose: 'bulgarian', vidKey: 'bulgarian', why: 'Fuerza unilateral brutal sin cargar la espalda baja.', steps: ['Pie trasero en banco, baja controlado en 2–3s.', 'Empuja con toda la planta delantera.'], ok: '80% del peso en la pierna delantera.', no: 'Dejar que la rodilla se meta adentro.', fail: 'Hazla sin peso si pierdes equilibrio.' },
+        { id: 'mie-lp', phase: 'Fuerza', mode: 'strength', kg: true, name: 'Prensa de piernas 45°', sets: 4, target: '10–12 reps', rest: 150, pose: 'leg_press', vidKey: 'leg_press', why: 'Carga segura y alta para cuádriceps y glúteos.', steps: ['Baja profundo controlando y empuja sin bloquear rodillas.'], ok: 'Espalda baja 100% pegada al respaldo.', no: 'NUNCA bloquees rodillas al 100% arriba.', fail: 'Baja el peso si se despega el glúteo.' },
+        { id: 'mie-le', phase: 'Fuerza', mode: 'strength', kg: true, name: 'Extensiones de cuádriceps', sets: 3, target: '12–15 reps', rest: 90, pose: 'leg_ext', vidKey: 'leg_ext', why: 'Aislamiento completo de cuádriceps.', steps: ['Sube controlado y haz pausa de 1s arriba.'], ok: 'Pausa 1s apretando arriba.', no: 'Patear con impulso.', fail: 'Reduce 1 placa para mantener la pausa.' },
+        { id: 'mie-lc', phase: 'Fuerza', mode: 'strength', kg: true, name: 'Curl femoral en máquina', sets: 3, target: '10–12 reps', rest: 90, pose: 'leg_curl', vidKey: 'leg_curl', why: 'Equilibra la rodilla y fortalece isquios.', steps: ['Contrae fuerte y baja en 3 segundos.'], ok: 'Cadera fija en el asiento.', no: 'Despegar la cadera.', fail: 'Baja peso si no controlas los 3s.' },
+        { id: 'mie-ab', phase: 'Accesorios', mode: 'strength', kg: true, name: 'Superserie Abductores + Aductores', sets: 3, target: '15 + 15 reps', rest: 60, pose: 'abductor', vidKey: 'abductor', why: 'Estabilidad pélvica y salud de cadera.', steps: ['15 reps abductores seguidas sin pausa de 15 aductores.'], ok: 'Controlado sin chocar placas.', no: 'Rebotar el peso.', fail: 'Descansa 15s entre máquinas si están ocupadas.' },
+        { id: 'mie-ca', phase: 'Accesorios', mode: 'strength', kg: true, name: 'Elevación de pantorrillas', sets: 4, target: '12–15 reps', rest: 60, pose: 'calf', vidKey: 'calf', why: 'Fuerza de tobillo y gemelos.', steps: ['Baja al máximo, pausa 2s estirando y sube en puntas.'], ok: 'Pausa de 2s abajo sin rebote.', no: 'Rebotar rápido.', fail: 'Hazlo en la prensa si no hay máquina libre.' },
+        { id: 'mie-df', phase: 'Core', mode: 'strength', ladder: 'dragon', name: 'Progresión de Dragon Flag' },
+        { id: 'mie-rp', phase: 'Core', mode: 'strength', iso: true, defTimer: 35, name: 'Plancha Invertida', sets: 3, target: '30–45s', rest: 60, pose: 'rev_plank', vidKey: 'rev_plank', why: 'Fortalece glúteos, isquios y abre hombros.', steps: ['Manos bajo hombros, empuja cadera al techo apretando glúteos.'], ok: 'Línea recta de hombros a pies.', no: 'Dejar caer la cadera.', fail: 'Dobla ligeramente rodillas en mesa invertida.' },
+        mkFlexLow('mie')
+      ]
+    },
+    {
+      id: 'jueves', short: 'JUE', name: 'Jueves', type: 'train', duration: '1h 50m',
+      title: 'Calistenia Empuje + Pecho + Handstand',
+      exercises: [
+        mkWarmup('jue'),
+        { id: 'jue-hs', phase: 'Habilidades', mode: 'strength', iso: true, ladder: 'handstand', name: 'Progresión de Parada de Manos' },
+        { id: 'jue-el', phase: 'Habilidades', mode: 'strength', iso: true, ladder: 'elbow', name: 'Progresión Rana → Elbow Lever' },
+        { id: 'jue-pd', phase: 'Pecho', mode: 'strength', name: 'Flexiones con Déficit Profundo', sets: 4, target: '8–12 reps', rest: 150, pose: 'pushup_def', vidKey: 'pushup_def', why: 'Máximo estiramiento pectoral para hipertrofia en calistenia.', steps: ['Manos sobre paralelas o bloques.', 'Baja el pecho más abajo que tus manos en 3s, pausa 1s y explota.'], ok: 'Codos a 45° y pausa 1s en estiramiento.', no: 'Abrir codos a 90°.', fail: 'Apoya rodillas en las últimas reps si fallas.' },
+        { id: 'jue-pp', phase: 'Pecho', mode: 'strength', name: 'Flexiones Pseudo-Planche', sets: 4, target: '6–10 reps', rest: 150, pose: 'pseudo_planche', vidKey: 'pseudo_planche', why: 'Carga brutal de pecho superior, hombro anterior y base de Planche.', steps: ['Manos a altura de costillas, dedos 45° afuera.', 'Inclina todo el cuerpo adelante y mantén esa inclinación al empujar.'], ok: 'Hombros siempre delante de las muñecas.', no: 'Retroceder el cuerpo al subir.', fail: 'Reduce ligeramente la inclinación adelante.' },
+        { id: 'jue-dp', phase: 'Pecho', mode: 'strength', name: 'Fondos Asistidos / Excéntricos 4s', sets: 3, target: '5–6 reps', rest: 120, pose: 'dips', vidKey: 'dips', why: 'Desbloquea fuerza de empuje para pecho y transición de Muscle Up.', steps: ['Sube con apoyo/salto, inclina torso adelante y baja en 4–5 segundos.'], ok: 'Bajada lenta controlada hasta hombro a nivel de codo.', no: 'Bajar si sientes molestia anterior en hombro.', fail: 'Apoya puntas de pies en una silla para dosificar.' },
+        { id: 'jue-pk', phase: 'Hombros', mode: 'strength', name: 'Flexiones en Pica corregidas', sets: 3, target: '6–8 reps', rest: 120, pose: 'pike_push', vidKey: 'pike_push', why: 'Fuerza vertical de hombros para Handstand Push-ups.', steps: ['Flexiona un poco rodillas para espalda recta.', 'Baja la cabeza ADELANTE formando un triángulo con tus manos.'], ok: 'Triángulo cabeza-manos.', no: 'Bajar la cabeza directo entre las manos.', fail: 'Hazlas con manos elevadas si cuesta mucho.' },
+        { id: 'jue-hm', phase: 'Antebrazos', mode: 'strength', kg: true, name: 'Curl Martillo', sets: 3, target: '10–12 reps', rest: 90, pose: 'hammer_curl', vidKey: 'hammer_curl', why: 'Desarrolla el braquiorradial (grosor del antebrazo).', steps: ['Agarre neutro (pulgares arriba) con mancuernas o mochila cargada.'], ok: 'Codos fijos pegados al torso.', no: 'Balancear la espalda.', fail: 'Hazlo alterno para mejor control.' },
+        { id: 'jue-wc', phase: 'Antebrazos', mode: 'strength', name: 'Curl de muñeca sentado', sets: 3, target: '15–20 reps', rest: 60, pose: 'wrist_curl', vidKey: 'wrist_curl', why: 'Segundo estímulo semanal de flexores.', steps: ['Antebrazo fijo en muslo, rango completo hasta dedos.'], ok: 'Pausa 1s arriba.', no: 'Impulso.', fail: 'Baja peso para completar 15 reps.' },
+        { id: 'jue-wr', phase: 'Antebrazos', mode: 'strength', name: 'Curl de muñeca inverso', sets: 3, target: '15–20 reps', rest: 60, pose: 'wrist_rev', vidKey: 'wrist_rev', why: 'Segundo estímulo semanal de extensores.', steps: ['Palma abajo, sube nudillos controlado.'], ok: 'Bajada lenta.', no: 'Doblar codos.', fail: 'Peso ligero.' },
+        mkFlexUp('jue')
+      ]
+    },
+    {
+      id: 'viernes', short: 'VIE', name: 'Viernes', type: 'pool', duration: '1h 15m',
+      title: 'Natación 2 — Mariposa + Pirámide Crol', vidKey: 'mariposa',
+      blocks: [
+        { n: '01', title: 'Calentamiento (200m)', meta: '4×50m · bilateral', sum: 'Crol relajado respirando cada 3 brazadas para calentar ambos hombros.', pose: 'crol', vidKey: 'crol', why: 'Prepara hombros antes de la exigencia de Mariposa.', steps: ['Respira cada 3 brazadas (ambos lados).'], ok: 'Ritmo suave.', no: 'Acelerar en frío.', fail: 'Respira cada 2 si te falta aire.' },
+        { n: '02', title: 'Mariposa desde 0 (300m)', meta: '4×25m c/u · desc 45–60s', sum: '4×25m Delfín en flecha · 4×25m a 1 brazo · 4×25m Combo 2–3 brazadas + Crol.', pose: 'mariposa', vidKey: 'mariposa', why: 'Construye ondulación y ritmo sin romper la técnica por fatiga.', steps: ['4×25m Ondulación desde el pecho (delfín).', '4×25m Mariposa a 1 brazo (3 der + 3 izq).', '4×25m Combo: 2–3 brazadas completas al salir + resto en crol.'], ok: 'Mete la cabeza ANTES de que caigan las manos adelante.', no: 'Seguir en mariposa cuando la técnica se rompe.', fail: 'Haz solo 2 brazadas limpias en el combo.' },
+        { n: '03', title: 'Pirámide Crol (400m)', meta: '25-50-75-100-75-50-25m', sum: 'Descansos: 20s / 30s / 45s / 60s / 45s / 30s. Cierra el último 25m a tope.', pose: 'crol', vidKey: 'crol', why: 'Acondicionamiento cardiovascular exigente.', steps: ['Regula el ritmo en 75m y 100m.', 'Acelera en la bajada y cierra 25m al máximo.'], ok: 'Respiración controlada.', no: 'Fundirte en los primeros 50m.', fail: 'Primeras semanas sube solo hasta 75m (25-50-75-50-25).' },
+        { n: '04', title: 'Enfriamiento (150m)', meta: '150m suave + estirar', sum: 'Nado muy suave + estiramiento de dorsales y pecho afuera.', pose: 'stretch_up', vidKey: 'stretch_up', why: 'Recupera hombros y espalda.', steps: ['150m suaves + 3 min de estiramiento.'], ok: 'Soltura total.', no: 'Saltarte el enfriamiento.', fail: 'Nada 100m si estás muy cansado.' }
+      ],
+      pillars: [
+        { title: '1. La ola nace en el pecho (no rodillas)', pose: 'mariposa', vidKey: 'mariposa', why: 'Doblar rodillas frena tu avance.', steps: ['Presiona el esternón hacia el fondo y relaja; la ola termina en latigazo de pies juntos.'], ok: 'Movimiento fluido pecho → cadera → pies.', no: 'Patear bicicleta.' },
+        { title: '2. Ritmo de 2 patadas por brazada', pose: 'mariposa', vidKey: 'mariposa', why: 'Coordina la propulsión sin hundirte.', steps: ['Patada #1 al entrar manos adelante, Patada #2 al empujar agua junto a muslos.'], ok: 'Patada #1 fuerte y #2 de impulso.', no: 'Hacer una sola patada.' },
+        { title: '3. Respiración rasante y temprana', pose: 'mariposa', vidKey: 'mariposa', why: 'Si respiras tarde, tus caderas se hunden.', steps: ['Barbilla roza el agua justo antes de salir manos; mete cabeza antes de que vuelvan a entrar.'], ok: 'Cabeza entra primero.', no: 'Levantar todo el pecho fuera del agua.' }
+      ]
+    },
+    {
+      id: 'sabado', short: 'SÁB', name: 'Sábado', type: 'train', duration: '1h 45m',
+      title: 'Acrobacias + Base Flag + Core + Flex',
+      warning: 'Practica acrobacias sobre césped, colchoneta o piso blando. Nunca sobre cemento duro.',
+      exercises: [
+        mkWarmup('sab'),
+        { id: 'sab-br', phase: 'Acrobacias', mode: 'strength', iso: true, defTimer: 20, name: 'Puente (Bridge)', sets: 4, target: '15–25s', rest: 90, pose: 'bridge', vidKey: 'bridge', why: 'Movilidad torácica y apertura de hombros.', steps: ['Empuja primero con piernas, extiende brazos y empuja el PECHO hacia la pared de atrás.'], ok: 'Abrir hombros y respirar.', no: 'Doblar solo la zona lumbar.', fail: 'Haz puente con pies elevados en un escalón.' },
+        { id: 'sab-cw', phase: 'Acrobacias', mode: 'strength', name: 'Medialuna (Cartwheel) ambos lados', sets: 4, target: '4/lado', rest: 60, pose: 'cartwheel', vidKey: 'cartwheel', why: 'Base dinámica y control invertido.', steps: ['Piernas y puntas estiradas pasando lo más vertical posible.'], ok: 'Practicar ambos lados.', no: 'Doblar rodillas.', fail: 'Empieza haciendo un arco más bajo y sube progresivo.' },
+        { id: 'sab-mc', phase: 'Acrobacias', mode: 'strength', name: 'Chapéu de Couro / Macaco', sets: 4, target: '4 reps', rest: 90, pose: 'macaco', vidKey: 'macaco', why: 'Elimina el miedo a invertir hacia atrás de forma segura.', steps: ['En cuclillas, apoya 1 mano atrás, lanza la otra en arco sobre tu cabeza pateando arriba y al costado.'], ok: 'Arco lateral progresivo.', no: 'Lanzarte directo atrás sin control.', fail: 'Hazlo más lateral como media luna baja.' },
+        { id: 'sab-tj', phase: 'Acrobacias', mode: 'strength', name: 'Resorte / Tuck Jumps explosivos', sets: 4, target: '5 saltos', rest: 120, pose: 'handspring', vidKey: 'handspring', why: 'Altura vertical y agrupación aérea (prerrequisito de flips).', steps: ['Salta vertical al máximo y lleva rodillas al pecho manteniendo el torso erguido.'], ok: 'Aterrizaje suave amortiguado.', no: 'Bajar la cabeza hacia las rodillas ni lanzar flips sin colchón.', fail: 'Descansa 2 min completos para máxima altura.' },
+        { id: 'sab-sp', phase: 'Core / Flag', mode: 'strength', iso: true, defTimer: 45, name: 'Plancha Lateral (Side Plank)', sets: 3, target: '40–60s/lado', rest: 45, pose: 'side_plank', vidKey: 'side_plank', why: 'Fortalece oblicuos para Human Flag.', steps: ['Cuerpo recto de cabeza a talones. Al dominar 60s, eleva la pierna superior.'], ok: 'Cadera alta y alineada.', no: 'Dejar caer la cadera.', fail: 'Apoya la rodilla inferior si falla la línea.' },
+        { id: 'sab-fl', phase: 'Core / Flag', mode: 'strength', iso: true, defTimer: 15, name: 'Agarre Vertical Human Flag', sets: 3, target: '10–15s/lado', rest: 90, pose: 'flag_hold', vidKey: 'flag_hold', why: 'Construye el patrón de jale superior + empuje inferior.', steps: ['Brazo superior jala recto, inferior empuja recto (dedos abajo); despega pies en tuck.'], ok: 'Ambos codos 100% bloqueados.', no: 'Doblar el brazo inferior.', fail: 'Despega solo un pie manteniendo el otro ligero.' },
+        { id: 'sab-hb', phase: 'Core / Flag', mode: 'strength', iso: true, defTimer: 30, name: 'Posición Hollow Body', sets: 4, target: '25–40s', rest: 60, pose: 'hollow', vidKey: 'hollow', why: 'Base de todo el control corporal en calistenia.', steps: ['Espalda baja 100% pegada al suelo, levanta omóplatos y piernas.'], ok: 'Cero hueco en la lumbar.', no: 'Despegar la espalda baja.', fail: 'Dobla una o ambas rodillas hasta ganar fuerza.' },
+        {
+          id: 'sab-fx', phase: 'Flexibilidad', mode: 'checklist', hasTimer: true, defTimer: 60,
+          name: 'Flexibilidad Profunda Completa', meta: '20 min · Superior + Inferior', pose: 'stretch_low', vidKey: 'stretch_low',
+          why: 'Consolida movilidad de hombros, cadera e isquios al cierre de la semana.',
+          steps: ['Combina Puppy Pose, Pica sentado, Mariposa, Pancake y Cobra 60s c/u.'],
+          ok: 'Respiración profunda y lenta.', no: 'Rebotes.', fail: 'Haz 45s si sientes fatiga.',
+          subs: mkFlexUp('s1').subs.slice(0, 2).concat(mkFlexLow('s2').subs)
+        }
+      ]
+    },
+    { id: 'domingo', short: 'DOM', name: 'Domingo', type: 'rest', title: 'Descanso Total' }
+  ];
+
+  // =========================================================================
+  // 7. STATE & PERSISTENCE (kinetic_v5_state)
+  // =========================================================================
+  var KEY = 'kinetic_v5_state';
+  function defState() {
+    return {
+      tab: 'rutina', dayId: 'lunes', session: null, capture: false,
+      autoRest: true, filter: 'all',
+      ladders: { muscleup: 1, dragon: 1, lsit: 1, handstand: 1, elbow: 1 },
+      checks: {}, subChecks: {}, sets: {}, last: {}, pool: {}, links: {}, history: []
+    };
+  }
+  function loadState() {
+    var d = defState();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return d;
+      var p = JSON.parse(raw);
+      return Object.assign(d, p, { ladders: Object.assign({}, d.ladders, p.ladders || {}) });
+    } catch (e) { return d; }
+  }
+  var state = loadState();
+  var editLinkKey = null, guideCtx = null, delConfirmId = null;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  // =========================================================================
+  // 8. TIMERS (Unified "Temporizador" + "Descanso", never auto-start on preset)
+  // =========================================================================
+  var tExec = { mode: 'down', target: 30, rem: 30, elap: 0, run: false, id: null };
+  var tRest = { target: 90, rem: 90, run: false, id: null };
+
+  function stopExec() { if (tExec.id) clearInterval(tExec.id); tExec.id = null; tExec.run = false; }
+  function stopRest() { if (tRest.id) clearInterval(tRest.id); tRest.id = null; tRest.run = false; }
+
+  function preloadTimers(eff) {
+    stopExec(); stopRest();
+    var dt = eff.defTimer || 30;
+    tExec = { mode: 'down', target: dt, rem: dt, elap: 0, run: false, id: null };
+    var dr = eff.rest || 90;
+    tRest = { target: dr, rem: dr, run: false, id: null };
+  }
+
+  function syncTimers() {
+    var ev = document.getElementById('ev'), eb = document.getElementById('eb');
+    if (ev) ev.textContent = fmt(tExec.mode === 'down' ? tExec.rem : tExec.elap);
+    if (eb) eb.textContent = tExec.run ? 'Pausar' : 'Iniciar';
+    var ep = document.querySelectorAll('[data-action="e-pre"]');
+    for (var i = 0; i < ep.length; i++) {
+      ep[i].classList.toggle('active', tExec.mode === 'down' && tExec.target === parseInt(ep[i].getAttribute('data-s'), 10));
+    }
+    var rv = document.getElementById('rv'), rb = document.getElementById('rb');
+    if (rv) rv.textContent = fmt(tRest.rem);
+    if (rb) rb.textContent = tRest.run ? 'Pausar' : 'Iniciar';
+    var rp = document.querySelectorAll('[data-action="r-pre"]');
+    for (var j = 0; j < rp.length; j++) {
+      rp[j].classList.toggle('active', tRest.target === parseInt(rp[j].getAttribute('data-s'), 10));
+    }
+  }
+
+  function startRest() {
+    stopRest();
+    if (tRest.rem <= 0) tRest.rem = tRest.target;
+    tRest.run = true;
+    tRest.id = setInterval(function () {
+      tRest.rem--;
+      if (tRest.rem <= 0) {
+        tRest.rem = 0; stopRest();
+        beep(660, 0.14); setTimeout(function () { beep(880, 0.18); }, 180);
+        toast('Descanso terminado · Siguiente serie');
+      }
+      syncTimers();
+    }, 1000);
+    syncTimers();
+  }
+
+  // =========================================================================
+  // 9. DATA RESOLUTION
+  // =========================================================================
+  function getDay(id) {
+    var k = id || state.dayId;
+    for (var i = 0; i < DAYS.length; i++) if (DAYS[i].id === k) return DAYS[i];
+    return DAYS[0];
+  }
+  function resolveEx(ex) {
+    if (!ex || !ex.ladder) return ex;
+    var lad = LADDERS[ex.ladder], lvN = state.ladders[ex.ladder] || 1;
+    var lv = lad.levels[0];
+    for (var i = 0; i < lad.levels.length; i++) if (lad.levels[i].lv === lvN) { lv = lad.levels[i]; break; }
+    var isIso = lv.unit === 's';
+    return {
+      id: ex.id, phase: ex.phase, mode: 'strength', ladder: ex.ladder, name: ex.name,
+      iso: isIso, defTimer: isIso ? lv.val : 0, sets: lv.sets, target: lv.target, rest: lv.rest,
+      pose: lv.pose, vidKey: lad.vidKey, why: lv.why, steps: lv.steps, ok: lv.ok, no: lv.no, fail: lv.fail,
+      ladObj: lad, lvObj: lv
+    };
+  }
+  function getSets(eff) {
+    var arr = state.sets[eff.id];
+    if (!Array.isArray(arr)) arr = [];
+    while (arr.length < eff.sets) arr.push({ a: '', b: '', done: false });
+    if (arr.length > eff.sets) arr = arr.slice(0, eff.sets);
+    state.sets[eff.id] = arr;
+    return arr;
+  }
+  function exDone(ex) {
+    if (ex.mode === 'checklist') return !!state.checks[ex.id];
+    var eff = resolveEx(ex), arr = state.sets[ex.id];
+    if (!Array.isArray(arr) || arr.length < eff.sets) return false;
+    for (var i = 0; i < eff.sets; i++) if (!arr[i].done) return false;
+    return true;
+  }
+  function dayStats(day) {
+    if (day.type === 'rest') return { d: 0, t: 0, pct: 0, ok: false };
+    if (day.type === 'pool') { var x = !!(state.pool[day.id] && state.pool[day.id].done); return { d: x ? 1 : 0, t: 1, pct: x ? 100 : 0, ok: x }; }
+    var t = day.exercises.length, d = 0;
+    for (var i = 0; i < t; i++) if (exDone(day.exercises[i])) d++;
+    return { d: d, t: t, pct: t ? Math.round((d / t) * 100) : 0, ok: t > 0 && d === t };
+  }
+  function canLevelUp(eff) {
+    if (!eff.lvObj || eff.lvObj.lv >= eff.ladObj.levels.length) return false;
+    var arr = state.sets[eff.id];
+    if (!Array.isArray(arr) || arr.length < eff.sets) return false;
+    for (var i = 0; i < eff.sets; i++) {
+      if (!arr[i].done) return false;
+      var n = parseFloat(arr[i].a);
+      if (isNaN(n) || n < eff.lvObj.val) return false;
+    }
+    return true;
+  }
+  function getVidUrl(idKey, vidKey) {
+    return state.links[idKey] || VID[vidKey] || VID.warmup;
+  }
+
+  // =========================================================================
+  // 10. MODALS
+  // =========================================================================
+  function openModal(html) {
+    document.getElementById('sheet').innerHTML = html;
+    document.getElementById('overlay').classList.add('show');
+    mountAnims();
+  }
+  function closeModal() { document.getElementById('overlay').classList.remove('show'); }
+
+  function renderVideoBox(linkId, vidKey) {
+    var cust = state.links[linkId], url = getVidUrl(linkId, vidKey), ed = editLinkKey === linkId;
+    var tag = cust ? (cust.toLowerCase().indexOf('tiktok') !== -1 ? 'TikTok · Personalizado' : 'YouTube · Personalizado') : 'YouTube · Verificado';
+    return '<div class="subcard stack-xs">' +
+      '<div class="row"><span class="badge ' + (cust ? 'badge-am' : 'badge-em') + '">' + tag + '</span>' +
+        '<button class="chip" data-action="ed-vid" data-k="' + esc(linkId) + '">' + (ed ? 'Cancelar' : 'Cambiar link') + '</button></div>' +
+      '<a class="btn-primary" style="padding:9px" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Abrir video directo ↗</a>' +
+      (ed ? '<div class="stack-xs" style="padding-top:6px;border-top:1px solid var(--border)">' +
+        '<input id="vi-' + esc(linkId) + '" class="inp inp-sans" type="url" value="' + esc(cust || '') + '" placeholder="https://youtube.com/... o https://tiktok.com/..." />' +
+        '<div class="row">' +
+          (cust ? '<button class="chip" style="color:var(--danger)" data-action="rst-vid" data-k="' + esc(linkId) + '">Restaurar default</button>' : '<span></span>') +
+          '<button class="chip chip-em" data-action="sav-vid" data-k="' + esc(linkId) + '">Guardar link</button>' +
+        '</div></div>' : '') +
+    '</div>';
+  }
+
+  function openGuide(ctx) {
+    guideCtx = ctx;
+    openModal(
+      '<div class="m-head"><div><div class="eyebrow">' + esc(ctx.eyebrow) + '</div><h2 class="h1" style="font-size:15px">' + esc(ctx.title) + '</h2></div>' +
+        '<button class="chip" data-action="close-modal">Cerrar</button></div>' +
+      '<div class="stack-md">' +
+        renderFKBox(ctx.pose) +
+        renderVideoBox(ctx.linkId, ctx.vidKey) +
+        '<div class="subcard"><div class="eyebrow" style="margin-bottom:4px">Por qué está aquí</div><p class="c-txt">' + esc(ctx.why) + '</p></div>' +
+        '<div class="subcard"><div class="eyebrow" style="margin-bottom:5px">Pasos</div><ol class="ol-list">' + ctx.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>' +
+        '<div class="grid-2">' +
+          '<div class="ok-box"><div class="c-head" style="color:var(--emerald)">Qué hacer</div><p class="c-txt">' + esc(ctx.ok) + '</p></div>' +
+          '<div class="no-box"><div class="c-head" style="color:var(--danger)">Qué evitar</div><p class="c-txt">' + esc(ctx.no) + '</p></div>' +
+        '</div>' +
+        (ctx.fail ? '<div class="warn-box"><div class="c-head" style="color:var(--amber)">Si te cuesta o fallas</div><p class="c-txt">' + esc(ctx.fail) + '</p></div>' : '') +
+      '</div>'
+    );
+  }
+
+  function openHelp() {
+    openModal(
+      '<div class="m-head"><div><div class="eyebrow">Guía rápida</div><h2 class="h1" style="font-size:15px">Cómo usar KINETIC</h2></div><button class="chip" data-action="close-modal">Cerrar</button></div>' +
+      '<div class="stack-sm">' +
+        '<div class="subcard"><div class="h2" style="font-size:12px;margin-bottom:3px">1. Tres modos inteligentes</div><p class="muted">Calentamiento y flexibilidad son checklist sin peso. Fuerza y escaleras registran series y activan descanso. Natación usa Ficha de Piscina con Modo Captura.</p></div>' +
+        '<div class="subcard"><div class="h2" style="font-size:12px;margin-bottom:3px">2. Animación FK y Videos</div><p class="muted">Cada ejercicio tiene stickman animado con pausa (⏸) y cámara lenta (0.5×), además de video directo verificado editable por tu propio link de YouTube o TikTok.</p></div>' +
+        '<div class="subcard"><div class="h2" style="font-size:12px;margin-bottom:3px">3. Datos reversibles</div><p class="muted">Puedes desmarcar cualquier serie o paso, borrar registros en Progreso o limpiar datos de prueba en Ajustes (⚙).</p></div>' +
+      '</div>'
+    );
+  }
+
+  function openLadderModal(lid) {
+    var lad = LADDERS[lid], cur = state.ladders[lid] || 1;
+    openModal(
+      '<div class="m-head"><div><div class="eyebrow">Cambiar nivel sin salir</div><h2 class="h1" style="font-size:15px">' + esc(lad.name) + '</h2></div><button class="chip" data-action="close-modal">Cerrar</button></div>' +
+      '<div class="stack-xs">' + lad.levels.map(function (l) {
+        var on = l.lv === cur, past = l.lv < cur;
+        return '<button class="subcard row-start" style="width:100%;text-align:left;' + (on ? 'border-color:var(--emerald)' : past ? 'border-color:var(--emerald-bd);background:var(--emerald-bg)' : '') + '" data-action="set-lv" data-lid="' + esc(lid) + '" data-lv="' + l.lv + '" data-m="1">' +
+          '<div style="min-width:0"><div style="font-size:12px;font-weight:600;color:' + (on ? 'var(--ink)' : past ? 'var(--emerald)' : 'var(--muted)') + '">N' + l.lv + '. ' + esc(l.title) + '</div>' +
+          '<div class="ex-meta">' + l.sets + '×' + esc(l.target) + ' · Desc ' + l.rest + 's · Meta: ' + esc(l.goal) + '</div></div>' +
+          '<span class="mono" style="font-size:10px;color:' + (on ? 'var(--emerald)' : 'var(--muted)') + '">' + (on ? 'ACTUAL' : 'USAR') + '</span>' +
+        '</button>';
+      }).join('') + '</div>'
+    );
+  }
+
+  function openStepNav() {
+    if (!state.session) return;
+    var day = getDay(state.session.dayId), ci = state.session.idx;
+    openModal(
+      '<div class="m-head"><div><div class="eyebrow">' + esc(day.name) + '</div><h2 class="h1" style="font-size:15px">Saltar a paso</h2></div><button class="chip" data-action="close-modal">Cerrar</button></div>' +
+      '<div class="stack-xs">' + day.exercises.map(function (ex, i) {
+        var eff = resolveEx(ex), done = exDone(ex);
+        return '<button class="subcard row" style="width:100%;text-align:left;' + (i === ci ? 'border-color:var(--emerald)' : '') + '" data-action="go-step" data-d="' + esc(day.id) + '" data-i="' + i + '" data-m="1">' +
+          '<div style="display:flex;align-items:center;gap:9px;min-width:0"><span class="num-badge' + (done ? ' done' : '') + '">' + (done ? '✓' : (i + 1)) + '</span>' +
+          '<div style="min-width:0"><div class="ex-title' + (done ? ' done' : '') + '">' + esc(eff.name) + '</div><div class="ex-meta">' + esc(eff.phase) + '</div></div></div>' +
+          (i === ci ? '<span class="badge badge-em">AQUÍ</span>' : '<span style="color:var(--muted)">›</span>') +
+        '</button>';
+      }).join('') + '</div>'
+    );
+  }
+
+  function openCatalog() {
+    var items = [];
+    for (var i = 0; i < DAYS.length; i++) {
+      var d = DAYS[i];
+      if (d.type === 'pool') items.push({ day: d.short, name: d.title, k: d.id, vk: d.vidKey });
+      else if (d.type === 'train') for (var j = 0; j < d.exercises.length; j++) {
+        var eff = resolveEx(d.exercises[j]);
+        items.push({ day: d.short, name: eff.name, k: eff.id, vk: eff.vidKey });
+      }
+    }
+    openModal(
+      '<div class="m-head"><div><div class="eyebrow">Videos Directos</div><h2 class="h1" style="font-size:15px">Catálogo de Videos</h2></div><button class="chip" data-action="open-settings">‹ Ajustes</button></div>' +
+      '<div class="stack-xs">' + items.map(function (it) {
+        var cust = state.links[it.k], ed = editLinkKey === it.k;
+        return '<div class="subcard stack-xs"><div class="row"><div style="min-width:0"><div class="ex-title"><span class="mono" style="color:var(--muted);margin-right:5px">' + it.day + '</span>' + esc(it.name) + '</div>' +
+          '<div style="margin-top:3px"><span class="badge ' + (cust ? 'badge-am' : 'badge-em') + '">' + (cust ? 'Personalizado' : 'Verificado') + '</span></div></div>' +
+          '<button class="chip" data-action="ed-cat" data-k="' + esc(it.k) + '">' + (ed ? 'Cerrar' : 'Editar') + '</button></div>' +
+          (ed ? '<div class="stack-xs" style="padding-top:6px;border-top:1px solid var(--border)">' +
+            '<input id="vi-' + esc(it.k) + '" class="inp inp-sans" type="url" value="' + esc(cust || '') + '" placeholder="https://youtube.com/... o https://tiktok.com/..." />' +
+            '<div class="row">' + (cust ? '<button class="chip" style="color:var(--danger)" data-action="rst-vid" data-k="' + esc(it.k) + '" data-cat="1">Restaurar</button>' : '<span></span>') +
+            '<button class="chip chip-em" data-action="sav-vid" data-k="' + esc(it.k) + '" data-cat="1">Guardar</button></div></div>' : '') +
+        '</div>';
+      }).join('') + '</div>'
+    );
+  }
+
+  function openSettings() {
+    openModal(
+      '<div class="m-head"><h2 class="h2">Ajustes y Datos</h2><button class="chip" data-action="close-modal">Cerrar</button></div>' +
+      '<div class="stack-sm">' +
+        '<div class="subcard row"><div><div class="h2" style="font-size:12px">Auto-iniciar descanso</div><p class="muted">Arranca al marcar ✓ una serie</p></div>' +
+          '<button class="chip ' + (state.autoRest ? 'chip-em' : '') + '" data-action="tog-autorest">' + (state.autoRest ? 'Activado' : 'Desactivado') + '</button></div>' +
+        '<div class="subcard row"><div><div class="h2" style="font-size:12px">Catálogo de Videos</div><p class="muted">' + Object.keys(state.links).length + ' links personalizados</p></div>' +
+          '<button class="chip" data-action="open-cat">Abrir ›</button></div>' +
+        '<div class="subcard stack-xs"><div class="h2" style="font-size:12px">Respaldo JSON</div><div class="grid-2">' +
+          '<button class="btn-outline" data-action="exp-json">Exportar</button>' +
+          '<label class="btn-outline" style="cursor:pointer">Importar<input id="imp-json" type="file" accept=".json" style="display:none"/></label>' +
+        '</div></div>' +
+        '<div class="subcard stack-xs"><div class="h2" style="font-size:12px">Limpiar datos de prueba</div><p class="muted">Borra checks, series e historial conservando tus links personalizados.</p>' +
+          '<button class="btn-outline btn-danger" data-action="rst-test">Limpiar datos de prueba</button></div>' +
+      '</div>'
+    );
+  }
+
+  // =========================================================================
+  // 11. VIEW RENDERERS
+  // =========================================================================
+  function renderDayStrip() {
+    return '<div class="days">' + DAYS.map(function (d) {
+      var act = d.id === state.dayId, st = dayStats(d);
+      return '<button class="day-btn' + (act ? ' active' : '') + '" data-action="day" data-d="' + d.id + '">' +
+        '<span class="day-lbl">' + d.short + '</span><span class="day-dot' + (st.ok ? ' done' : '') + '"></span></button>';
+    }).join('') + '</div>';
+  }
+
+  function renderTimer(isIso, exId) {
+    var ps = [10, 15, 20, 25, 30, 45, 60], down = tExec.mode === 'down';
+    return '<div class="card stack-sm">' +
+      '<div class="row"><div><div class="eyebrow">Temporizador</div><div id="ev" class="timer-val">' + fmt(down ? tExec.rem : tExec.elap) + '</div></div>' +
+        (isIso ? '<div class="mode-sw"><button class="mode-p' + (down ? ' active' : '') + '" data-action="e-mode" data-m="down">Cuenta regresiva</button>' +
+          '<button class="mode-p' + (!down ? ' active' : '') + '" data-action="e-mode" data-m="up">Cronómetro</button></div>' : '') +
+      '</div>' +
+      (down
+        ? '<div class="presets-7">' + ps.map(function (s) { return '<button class="p-btn' + (tExec.target === s ? ' active' : '') + '" data-action="e-pre" data-s="' + s + '">' + s + 's</button>'; }).join('') + '</div>' +
+          '<div class="t-ctrls"><button class="c-btn" data-action="e-adj" data-v="-5">-5s</button><button id="eb" class="btn-emerald" style="padding:9px" data-action="e-tog">' + (tExec.run ? 'Pausar' : 'Iniciar') + '</button><button class="c-btn" data-action="e-adj" data-v="5">+5s</button></div>'
+        : '<div class="grid-2"><button id="eb" class="btn-emerald" style="padding:9px" data-action="e-tog">' + (tExec.run ? 'Pausar' : 'Iniciar') + '</button><button class="c-btn" data-action="e-rst">Reiniciar</button></div>'
+      ) +
+      (isIso ? '<button class="btn-outline" style="padding:8px" data-action="use-t" data-ex="' + esc(exId) + '">Usar tiempo en serie actual</button>' : '') +
+    '</div>';
+  }
+
+  function renderRest() {
+    var ps = [{ l: '45s', s: 45 }, { l: '60s', s: 60 }, { l: '90s', s: 90 }, { l: '2m', s: 120 }, { l: '2m30', s: 150 }, { l: '3m', s: 180 }];
+    return '<div class="card stack-sm">' +
+      '<div class="row"><div><div class="eyebrow">Descanso</div><div id="rv" class="timer-val">' + fmt(tRest.rem) + '</div></div><button class="chip" data-action="r-rst">Reiniciar</button></div>' +
+      '<div class="presets-6">' + ps.map(function (p) { return '<button class="p-btn' + (tRest.target === p.s ? ' active' : '') + '" data-action="r-pre" data-s="' + p.s + '">' + p.l + '</button>'; }).join('') + '</div>' +
+      '<div class="t-ctrls"><button class="c-btn" data-action="r-adj" data-v="-15">-15s</button><button id="rb" class="btn-primary" style="padding:9px" data-action="r-tog">' + (tRest.run ? 'Pausar' : 'Iniciar') + '</button><button class="c-btn" data-action="r-adj" data-v="15">+15s</button></div>' +
+    '</div>';
+  }
+
+  function renderRutina() {
+    if (state.session) return renderStep();
+    var day = getDay();
+    if (day.type === 'rest') {
+      return renderDayStrip() + '<div class="card" style="text-align:center;padding:28px 16px"><div class="eyebrow">Domingo · Recuperación</div><h1 class="h1">Descanso Total</h1><p class="muted" style="margin-top:8px">Caminata suave opcional, buena hidratación y sueño para consolidar la fuerza ganada.</p></div>';
+    }
+    if (day.type === 'pool') {
+      var pl = state.pool[day.id] || { done: false, note: '' }, cap = state.capture;
+      return (cap ? '' : renderDayStrip()) + '<div class="stack-md">' +
+        '<div class="card stack-sm">' +
+          '<div class="row-start"><div><div class="eyebrow">' + day.name + ' · ' + day.duration + ' · Piscina</div><h1 class="h1">' + esc(day.title) + '</h1></div>' +
+            '<button class="chip ' + (cap ? 'chip-em' : '') + '" data-action="tog-cap">' + (cap ? 'Salir captura' : 'Modo Captura') + '</button></div>' +
+          '<div class="stack-xs">' + day.blocks.map(function (b, i) {
+            return '<div class="subcard row-start"><div style="min-width:0"><div style="font-size:12.5px;font-weight:600"><span class="mono" style="color:var(--muted);margin-right:6px">' + b.n + '</span>' + esc(b.title) + ' <span class="mono" style="color:var(--emerald);font-size:11px">' + esc(b.meta) + '</span></div>' +
+              '<p class="muted" style="margin-top:3px">' + esc(b.sum) + '</p></div>' +
+              (cap ? '' : '<button class="chip" data-action="g-pb" data-d="' + day.id + '" data-i="' + i + '">Guía ›</button>') + '</div>';
+          }).join('') + '</div>' +
+        '</div>' +
+        (cap ? '' : renderVideoBox(day.id, day.vidKey) +
+          '<div class="card stack-xs"><div class="eyebrow" style="margin-bottom:2px">Pilares Técnicos</div>' +
+            day.pillars.map(function (p, i) { return '<button class="subcard row" style="width:100%;text-align:left" data-action="g-pp" data-d="' + day.id + '" data-i="' + i + '"><span style="font-size:12px;font-weight:500">' + esc(p.title) + '</span><span style="color:var(--muted)">›</span></button>'; }).join('') +
+          '</div>' +
+          '<div class="card stack-xs"><div class="eyebrow">Al salir de la piscina</div>' +
+            '<input id="pool-note" class="inp inp-sans" type="text" data-d="' + day.id + '" value="' + esc(pl.note || '') + '" placeholder="Nota opcional de la sesión..." />' +
+            '<button class="' + (pl.done ? 'btn-soft' : 'btn-emerald') + '" data-action="tog-pool" data-d="' + day.id + '">' + (pl.done ? 'Completada · Tocar para desmarcar' : 'Marcar sesión completada') + '</button>' +
+          '</div>') +
+      '</div>';
+    }
+
+    var st = dayStats(day), groups = [];
+    for (var i = 0; i < day.exercises.length; i++) {
+      var ex = day.exercises[i], g = null;
+      for (var j = 0; j < groups.length; j++) if (groups[j].name === ex.phase) g = groups[j];
+      if (!g) { g = { name: ex.phase, items: [] }; groups.push(g); }
+      g.items.push({ ex: ex, i: i });
+    }
+    return renderDayStrip() + '<div class="stack-lg">' +
+      '<div class="card stack-sm">' +
+        '<div class="row-start"><div><div class="eyebrow">' + day.name + ' · ' + day.duration + '</div><h1 class="h1">' + esc(day.title) + '</h1></div><span class="mono" style="font-size:12px;color:var(--muted)">' + st.d + '/' + st.t + '</span></div>' +
+        (day.warning ? '<div class="no-box"><p class="c-txt">' + esc(day.warning) + '</p></div>' : '') +
+        '<div class="prog"><div class="prog-fill" style="width:' + st.pct + '%"></div></div>' +
+        '<button class="btn-primary" data-action="start-day">' + (st.d === 0 ? 'Iniciar paso a paso' : st.ok ? 'Revisar día' : 'Continuar entrenamiento') + '</button>' +
+      '</div>' +
+      groups.map(function (g) {
+        return '<div class="stack-xs"><div class="eyebrow" style="padding:0 3px">' + esc(g.name) + '</div>' +
+          g.items.map(function (it) {
+            var eff = resolveEx(it.ex), done = exDone(it.ex);
+            var meta = eff.mode === 'checklist' ? eff.meta : (eff.sets + '×' + eff.target + ' · Desc ' + eff.rest + 's' + (eff.lvObj ? ' · N' + eff.lvObj.lv : ''));
+            return '<div class="ex-row"><button class="ex-main" data-action="go-step" data-d="' + day.id + '" data-i="' + it.i + '">' +
+              '<span class="num-badge' + (done ? ' done' : '') + '">' + (done ? '✓' : (it.i + 1)) + '</span>' +
+              '<div style="min-width:0"><div class="ex-title' + (done ? ' done' : '') + '">' + esc(eff.name) + '</div><div class="ex-meta">' + esc(meta) + '</div></div></button>' +
+              '<button class="chip" data-action="g-ex" data-d="' + day.id + '" data-ex="' + esc(eff.id) + '">Guía ›</button></div>';
+          }).join('') + '</div>';
+      }).join('') +
+    '</div>';
+  }
+
+  function renderStep() {
+    var day = getDay(state.session.dayId), idx = state.session.idx, tot = day.exercises.length;
+    var eff = resolveEx(day.exercises[idx]), body = '';
+
+    if (eff.mode === 'checklist') {
+      var done = !!state.checks[eff.id];
+      body = '<div class="card stack-sm">' +
+        '<div class="row-start"><div><div class="eyebrow">' + esc(eff.phase) + '</div><h1 class="h1">' + esc(eff.name) + '</h1></div>' +
+          '<button class="chip" data-action="g-ex" data-d="' + day.id + '" data-ex="' + esc(eff.id) + '">Ver guía ›</button></div>' +
+        renderFKBox(eff.pose) +
+        '<div class="stack-xs">' + eff.subs.map(function (s) {
+          var chk = !!state.subChecks[eff.id + ':' + s.id];
+          return '<div class="sub-row"><button class="sub-left" data-action="tog-sub" data-ex="' + esc(eff.id) + '" data-s="' + esc(s.id) + '">' +
+            '<span class="box' + (chk ? ' done' : '') + '">' + (chk ? '✓' : '') + '</span>' +
+            '<span style="font-size:12px;' + (chk ? 'color:var(--muted);text-decoration:line-through' : '') + '">' + esc(s.text) + '</span></button>' +
+            '<div style="display:flex;gap:4px;flex-shrink:0">' +
+              (s.sec ? '<button class="chip mono" style="color:var(--emerald)" data-action="e-pre" data-s="' + s.sec + '">' + s.sec + 's</button>' : '') +
+              '<button class="chip" data-action="g-sub" data-d="' + day.id + '" data-ex="' + esc(eff.id) + '" data-s="' + esc(s.id) + '">›</button>' +
+            '</div></div>';
+        }).join('') + '</div>' +
+        '<button class="' + (done ? 'btn-soft' : 'btn-primary') + '" data-action="tog-chk" data-ex="' + esc(eff.id) + '">' + (done ? 'Completado · Tocar para desmarcar' : 'Marcar bloque hecho') + '</button>' +
+      '</div>' + (eff.hasTimer ? renderTimer(false, eff.id) : '');
+    } else {
+      var arr = getSets(eff), lvUp = canLevelUp(eff), lastP = state.last[eff.id];
+      body = '<div class="card stack-sm">' +
+        '<div class="row-start"><div style="min-width:0"><div class="eyebrow">' + esc(eff.phase) + ' · ' + eff.sets + '×' + esc(eff.target) + ' · Desc ' + eff.rest + 's</div><h1 class="h1">' + esc(eff.name) + '</h1></div>' +
+          '<button class="chip" data-action="g-ex" data-d="' + day.id + '" data-ex="' + esc(eff.id) + '">Ver guía ›</button></div>' +
+        renderFKBox(eff.pose) +
+        (eff.lvObj ? '<div class="subcard stack-xs"><div class="row"><span class="mono" style="font-size:11px;color:var(--emerald)">Nivel ' + eff.lvObj.lv + '/' + eff.ladObj.levels.length + '</span>' +
+          '<button class="resume-go" data-action="open-lv" data-lid="' + esc(eff.ladObj.id) + '">Cambiar nivel ›</button></div>' +
+          '<div style="font-size:13px;font-weight:600">' + esc(eff.lvObj.title) + '</div><div class="muted">Meta: <span class="mono" style="color:var(--ink)">' + esc(eff.lvObj.goal) + '</span></div></div>' : '') +
+        '<div class="grid-2"><div class="ok-box"><div class="c-head" style="color:var(--emerald)">Qué hacer</div><p class="c-txt">' + esc(eff.ok) + '</p></div>' +
+          '<div class="no-box"><div class="c-head" style="color:var(--danger)">Qué evitar</div><p class="c-txt">' + esc(eff.no) + '</p></div></div>' +
+      '</div>' +
+      (lvUp ? '<div class="ok-box stack-xs"><div style="font-size:12.5px;font-weight:600">¡Meta del Nivel ' + eff.lvObj.lv + ' cumplida!</div><button class="btn-emerald" data-action="set-lv" data-lid="' + esc(eff.ladObj.id) + '" data-lv="' + (eff.lvObj.lv + 1) + '">Subir al Nivel ' + (eff.lvObj.lv + 1) + ' ahora</button></div>' : '') +
+      (eff.iso ? renderTimer(true, eff.id) : '') +
+      renderRest() +
+      '<div class="card stack-xs">' +
+        '<div class="row"><h2 class="h2">Registro de Series</h2>' + (lastP ? '<span class="badge">Última vez: ' + esc(lastP) + '</span>' : '') + '</div>' +
+        arr.map(function (s, i) {
+          var flds = eff.kg
+            ? '<div class="f-wrap"><span class="f-lbl">kg</span><input class="inp s-in" type="text" inputmode="decimal" value="' + esc(s.b) + '" data-ex="' + esc(eff.id) + '" data-i="' + i + '" data-f="b" placeholder="kg"/></div>' +
+              '<div class="f-wrap"><span class="f-lbl">Reps</span><input class="inp s-in" type="text" inputmode="numeric" value="' + esc(s.a) + '" data-ex="' + esc(eff.id) + '" data-i="' + i + '" data-f="a" placeholder="reps"/></div>'
+            : '<div class="f-wrap"><span class="f-lbl">' + (eff.iso ? 'Segundos' : 'Reps') + '</span><input class="inp s-in" type="text" inputmode="numeric" value="' + esc(s.a) + '" data-ex="' + esc(eff.id) + '" data-i="' + i + '" data-f="a" placeholder="' + (eff.iso ? 'Segs' : 'Reps') + '"/></div>';
+          return '<div class="set-row' + (s.done ? ' done' : '') + '"><span class="set-num">S' + (i + 1) + '</span>' + flds +
+            '<button class="chk-btn' + (s.done ? ' done' : '') + '" data-action="tog-set" data-d="' + day.id + '" data-ex="' + esc(eff.id) + '" data-i="' + i + '">✓</button></div>';
+        }).join('') +
+      '</div>';
+    }
+
+    return '<div class="stack-md">' +
+      '<div class="row"><button class="chip" data-action="exit-ses">‹ ' + day.name + '</button><button class="chip mono" data-action="step-nav">Paso ' + (idx + 1) + ' de ' + tot + ' ▾</button></div>' +
+      body +
+      '<div class="grid-2"><button class="btn-outline" data-action="go-step" data-d="' + day.id + '" data-i="' + (idx - 1) + '"' + (idx === 0 ? ' disabled' : '') + '>← Anterior</button>' +
+        (idx < tot - 1 ? '<button class="btn-primary" style="padding:10px" data-action="go-step" data-d="' + day.id + '" data-i="' + (idx + 1) + '">Siguiente →</button>'
+          : '<button class="btn-emerald" style="padding:10px" data-action="exit-ses">Finalizar día ✓</button>') +
+      '</div></div>';
+  }
+
+  function renderEscaleras() {
+    return '<div class="stack-md"><div><div class="eyebrow">Sincronizadas con tu rutina</div><h1 class="h1">Escaleras de Habilidad</h1></div>' +
+      Object.keys(LADDERS).map(function (k) {
+        var lad = LADDERS[k], cur = state.ladders[k] || 1;
+        return '<div class="card stack-xs"><div class="row"><h2 class="h2">' + esc(lad.name) + '</h2><span class="badge badge-em">N' + cur + '/' + lad.levels.length + '</span></div>' +
+          lad.levels.map(function (l) {
+            var on = l.lv === cur, past = l.lv < cur;
+            return '<button class="subcard row-start" style="width:100%;text-align:left;' + (on ? 'border-color:var(--emerald)' : past ? 'border-color:var(--emerald-bd);background:var(--emerald-bg)' : '') + '" data-action="set-lv" data-lid="' + k + '" data-lv="' + l.lv + '">' +
+              '<div style="min-width:0"><div style="font-size:12px;font-weight:600;color:' + (on ? 'var(--ink)' : past ? 'var(--emerald)' : 'var(--muted)') + '">N' + l.lv + '. ' + esc(l.title) + '</div>' +
+              '<div class="ex-meta">' + l.sets + '×' + esc(l.target) + ' · Meta: ' + esc(l.goal) + '</div></div>' +
+              '<span class="mono" style="font-size:10px;color:' + (on ? 'var(--emerald)' : 'var(--muted)') + '">' + (on ? 'ACTUAL' : 'USAR') + '</span></button>';
+          }).join('') + '</div>';
+      }).join('') + '</div>';
+  }
+
+  function renderProgreso() {
+    var doneD = 0;
+    for (var i = 0; i < DAYS.length; i++) if (DAYS[i].type !== 'rest' && dayStats(DAYS[i]).ok) doneD++;
+    var flt = state.filter || 'all', list = state.history.filter(function (h) { return flt === 'all' || h.dayId === flt; });
+    return '<div class="stack-md"><div><div class="eyebrow">Seguimiento</div><h1 class="h1">Tu Progreso</h1></div>' +
+      '<div class="grid-2"><div class="card"><div class="muted">Días completados</div><div class="kpi" style="color:var(--emerald)">' + doneD + '<span style="font-size:13px;color:var(--muted)">/6</span></div></div>' +
+        '<div class="card"><div class="muted">Registros</div><div class="kpi">' + state.history.length + '</div></div></div>' +
+      '<div class="card stack-xs"><div class="row"><h2 class="h2">Historial</h2><select id="p-flt" class="sel"><option value="all"' + (flt === 'all' ? ' selected' : '') + '>Todos</option>' +
+        DAYS.filter(function (d) { return d.type !== 'rest'; }).map(function (d) { return '<option value="' + d.id + '"' + (flt === d.id ? ' selected' : '') + '>' + d.name + '</option>'; }).join('') +
+      '</select></div>' +
+      (list.length === 0 ? '<p class="muted" style="text-align:center;padding:20px 0">Sin registros aún.</p>' : list.map(function (h) {
+        var ask = delConfirmId === h.id;
+        return '<div class="subcard row"><div style="min-width:0"><div class="ex-title">' + esc(h.title) + '</div><div class="ex-meta">' + esc(h.detail) + '</div><div class="muted" style="font-size:10px">' + esc(h.dayName) + ' · ' + esc(h.date) + '</div></div>' +
+          (ask ? '<div style="display:flex;gap:4px"><button class="chip" data-action="del-no">No</button><button class="chip" style="background:var(--danger);border-color:var(--danger)" data-action="del-ok" data-id="' + esc(h.id) + '">Borrar</button></div>'
+            : '<button class="icon-btn" data-action="del-ask" data-id="' + esc(h.id) + '" title="Borrar">✕</button>') + '</div>';
+      }).join('')) + '</div></div>';
+  }
+
+  // =========================================================================
+  // 12. MASTER RENDER WITH ERROR BOUNDARY
+  // =========================================================================
+  function render() {
+    try {
+      ['rutina', 'escaleras', 'progreso'].forEach(function (t) {
+        var b = document.getElementById('nav-' + t);
+        if (b) b.classList.toggle('active', state.tab === t);
+      });
+      var rb = document.getElementById('resume-bar');
+      if (rb) {
+        if (state.session && state.tab !== 'rutina') {
+          var d = getDay(state.session.dayId);
+          rb.innerHTML = '<span class="resume-txt">Entreno en curso: <strong>' + d.name + '</strong> · Paso ' + (state.session.idx + 1) + '/' + d.exercises.length + '</span><button class="resume-go" data-action="resume">Volver ›</button>';
+          rb.classList.add('show');
+        } else rb.classList.remove('show');
+      }
+      var m = document.getElementById('main');
+      if (state.tab === 'rutina') m.innerHTML = renderRutina();
+      else if (state.tab === 'escaleras') m.innerHTML = renderEscaleras();
+      else m.innerHTML = renderProgreso();
+      mountAnims();
+    } catch (e) {
+      document.getElementById('main').innerHTML = '<div class="card stack-sm"><h2 class="h2">Recuperación</h2><p class="muted">Error al renderizar el estado guardado.</p><button class="btn-primary" data-action="rst-test">Reiniciar datos</button></div>';
+    }
+  }
+
+  // =========================================================================
+  // 13. EVENT DELEGATION
+  // =========================================================================
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-action]');
+    if (!el) return;
+    var a = el.getAttribute('data-action');
+
+    if (a === 'close-bg') { if (e.target.id === 'overlay') closeModal(); return; }
+    if (a === 'close-modal') { closeModal(); return; }
+    if (a === 'open-help') { openHelp(); return; }
+    if (a === 'open-settings') { openSettings(); return; }
+    if (a === 'open-cat') { editLinkKey = null; openCatalog(); return; }
+    if (a === 'step-nav') { openStepNav(); return; }
+    if (a === 'open-lv') { openLadderModal(el.getAttribute('data-lid')); return; }
+
+    // Stickman controls
+    if (a === 'fk-tog' || a === 'fk-spd') {
+      var aid = el.getAttribute('data-id');
+      for (var i = 0; i < anims.length; i++) if (anims[i].id === aid) {
+        if (a === 'fk-tog') { anims[i].play = !anims[i].play; anims[i].last = 0; el.textContent = anims[i].play ? '⏸' : '▶'; }
+        else { anims[i].spd = anims[i].spd === 1 ? 0.5 : 1; el.textContent = anims[i].spd === 1 ? '1×' : '0.5×'; el.classList.toggle('on', anims[i].spd === 0.5); }
+        break;
+      }
+      return;
+    }
+
+    if (a === 'tab') { state.tab = el.getAttribute('data-tab'); state.capture = false; save(); render(); window.scrollTo(0, 0); return; }
+    if (a === 'day') { state.dayId = el.getAttribute('data-d'); state.session = null; state.capture = false; stopExec(); stopRest(); save(); render(); return; }
+    if (a === 'tog-cap') { state.capture = !state.capture; save(); render(); return; }
+    if (a === 'resume') { if (!state.session) return; state.tab = 'rutina'; state.dayId = state.session.dayId; save(); render(); return; }
+    if (a === 'exit-ses') { state.session = null; stopExec(); stopRest(); save(); render(); window.scrollTo(0, 0); return; }
+    if (a === 'start-day') {
+      var day = getDay(), idx = 0;
+      for (var k = 0; k < day.exercises.length; k++) if (!exDone(day.exercises[k])) { idx = k; break; }
+      state.session = { dayId: day.id, idx: idx };
+      preloadTimers(resolveEx(day.exercises[idx])); save(); render(); window.scrollTo(0, 0); return;
+    }
+    if (a === 'go-step') {
+      var dId = el.getAttribute('data-d'), si = parseInt(el.getAttribute('data-i'), 10), dObj = getDay(dId);
+      si = Math.max(0, Math.min(dObj.exercises.length - 1, si));
+      state.tab = 'rutina'; state.dayId = dId; state.session = { dayId: dId, idx: si };
+      preloadTimers(resolveEx(dObj.exercises[si]));
+      if (el.getAttribute('data-m') === '1') closeModal();
+      save(); render(); window.scrollTo(0, 0); return;
+    }
+
+    // Unified Temporizador
+    if (a === 'e-pre') { stopExec(); tExec.mode = 'down'; tExec.target = parseInt(el.getAttribute('data-s'), 10) || 30; tExec.rem = tExec.target; syncTimers(); return; }
+    if (a === 'e-adj') { stopExec(); tExec.mode = 'down'; tExec.target = Math.max(5, Math.min(300, tExec.target + parseInt(el.getAttribute('data-v'), 10))); tExec.rem = tExec.target; syncTimers(); return; }
+    if (a === 'e-mode') { stopExec(); tExec.mode = el.getAttribute('data-m'); tExec.rem = tExec.target; tExec.elap = 0; render(); return; }
+    if (a === 'e-rst') { stopExec(); tExec.rem = tExec.target; tExec.elap = 0; syncTimers(); return; }
+    if (a === 'e-tog') {
+      if (tExec.run) stopExec();
+      else {
+        if (tExec.mode === 'down' && tExec.rem <= 0) tExec.rem = tExec.target;
+        tExec.run = true;
+        tExec.id = setInterval(function () {
+          if (tExec.mode === 'down') {
+            tExec.rem--;
+            if (tExec.rem <= 0) { tExec.rem = 0; stopExec(); beep(660, 0.14); setTimeout(function () { beep(880, 0.18); }, 180); toast('Tiempo completado'); }
+          } else tExec.elap++;
+          syncTimers();
+        }, 1000);
+      }
+      syncTimers(); return;
+    }
+    if (a === 'use-t') {
+      var exId = el.getAttribute('data-ex'), sec = tExec.mode === 'up' ? tExec.elap : (tExec.target - tExec.rem || tExec.target);
+      if (sec <= 0) { toast('Mide un tiempo primero'); return; }
+      var arr = state.sets[exId];
+      if (Array.isArray(arr) && arr.length) {
+        var ti = arr.length - 1;
+        for (var u = 0; u < arr.length; u++) if (!arr[u].done) { ti = u; break; }
+        arr[ti].a = String(sec); save(); toast(sec + 's cargado en S' + (ti + 1)); render();
+      }
+      return;
+    }
+
+    // Rest Timer
+    if (a === 'r-pre') { stopRest(); tRest.target = parseInt(el.getAttribute('data-s'), 10) || 90; tRest.rem = tRest.target; syncTimers(); return; }
+    if (a === 'r-adj') { stopRest(); tRest.target = Math.max(15, Math.min(300, tRest.target + parseInt(el.getAttribute('data-v'), 10))); tRest.rem = tRest.target; syncTimers(); return; }
+    if (a === 'r-rst') { stopRest(); tRest.rem = tRest.target; syncTimers(); return; }
+    if (a === 'r-tog') { if (tRest.run) { stopRest(); syncTimers(); } else startRest(); return; }
+
+    // Checklists, Sets & Pool
+    if (a === 'tog-sub') { var sk = el.getAttribute('data-ex') + ':' + el.getAttribute('data-s'); state.subChecks[sk] = !state.subChecks[sk]; save(); render(); return; }
+    if (a === 'tog-chk') { var ck = el.getAttribute('data-ex'); if (state.checks[ck]) { delete state.checks[ck]; toast('Desmarcado'); } else { state.checks[ck] = true; toast('Bloque completado'); } save(); render(); return; }
+    if (a === 'tog-set') {
+      var sd = el.getAttribute('data-d'), se = el.getAttribute('data-ex'), si2 = parseInt(el.getAttribute('data-i'), 10);
+      var d2 = getDay(sd), raw = null;
+      for (var r = 0; r < d2.exercises.length; r++) if (d2.exercises[r].id === se) raw = d2.exercises[r];
+      if (!raw) return;
+      var eff = resolveEx(raw), arr2 = getSets(eff), it = arr2[si2];
+      if (it.done) {
+        it.done = false;
+        state.history = state.history.filter(function (h) { return !(h.dayId === sd && h.exId === se && h.sIdx === si2); });
+        toast('Serie ' + (si2 + 1) + ' desmarcada');
+      } else {
+        it.done = true;
+        var det = eff.kg ? 'S' + (si2 + 1) + ': ' + (it.b || '—') + 'kg × ' + (it.a || eff.target)
+          : 'S' + (si2 + 1) + ': ' + (it.a || eff.target) + (eff.iso ? 's' : '');
+        state.history.unshift({
+          id: Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          date: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+          dayId: sd, dayName: d2.name, exId: se, sIdx: si2, title: eff.lvObj ? eff.name + ' (N' + eff.lvObj.lv + ')' : eff.name, detail: det
+        });
+        var doneS = arr2.filter(function (x) { return x.done; });
+        state.last[se] = doneS.map(function (x) { return eff.kg ? (x.b || '0') + 'kg×' + (x.a || '—') : (x.a || '—') + (eff.iso ? 's' : ''); }).join(' · ');
+        beep(580, 0.08);
+        if (state.autoRest) { tRest.rem = tRest.target; startRest(); }
+      }
+      save(); render(); return;
+    }
+    if (a === 'tog-pool') {
+      var pd = el.getAttribute('data-d'), pObj = getDay(pd), nEl = document.getElementById('pool-note');
+      var note = nEl ? nEl.value.trim() : ((state.pool[pd] && state.pool[pd].note) || '');
+      var was = !!(state.pool[pd] && state.pool[pd].done);
+      if (was) {
+        state.pool[pd] = { done: false, note: note };
+        state.history = state.history.filter(function (h) { return !(h.dayId === pd && h.exId === 'pool'); });
+        toast('Sesión desmarcada');
+      } else {
+        state.pool[pd] = { done: true, note: note };
+        state.history.unshift({
+          id: Date.now() + '-p', date: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+          dayId: pd, dayName: pObj.name, exId: 'pool', sIdx: 0, title: pObj.title, detail: note || 'Sesión completada'
+        });
+        beep(660, 0.14); toast('Piscina guardada');
+      }
+      save(); render(); return;
+    }
+
+    // Ladders
+    if (a === 'set-lv') {
+      var lid = el.getAttribute('data-lid'), lv = parseInt(el.getAttribute('data-lv'), 10);
+      state.ladders[lid] = lv;
+      if (state.session) {
+        var ad = getDay(state.session.dayId), ax = ad.exercises[state.session.idx];
+        if (ax && ax.ladder === lid) preloadTimers(resolveEx(ax));
+      }
+      save(); if (el.getAttribute('data-m') === '1') closeModal();
+      toast('Nivel ' + lv + ' activado'); render(); return;
+    }
+
+    // Guides
+    if (a === 'g-ex') {
+      var gd = getDay(el.getAttribute('data-d')), gex = null, gxId = el.getAttribute('data-ex');
+      for (var g = 0; g < gd.exercises.length; g++) if (gd.exercises[g].id === gxId) gex = gd.exercises[g];
+      if (!gex) return;
+      var effG = resolveEx(gex); editLinkKey = null;
+      openGuide({ eyebrow: effG.phase, title: effG.lvObj ? effG.name + ' — ' + effG.lvObj.title : effG.name, pose: effG.pose, linkId: effG.id, vidKey: effG.vidKey, why: effG.why, steps: effG.steps, ok: effG.ok, no: effG.no, fail: effG.fail });
+      return;
+    }
+    if (a === 'g-sub') {
+      var sd2 = getDay(el.getAttribute('data-d')), pEx = null, sub = null;
+      for (var q = 0; q < sd2.exercises.length; q++) if (sd2.exercises[q].id === el.getAttribute('data-ex')) pEx = sd2.exercises[q];
+      if (!pEx || !pEx.subs) return;
+      for (var w = 0; w < pEx.subs.length; w++) if (pEx.subs[w].id === el.getAttribute('data-s')) sub = pEx.subs[w];
+      if (!sub) return;
+      editLinkKey = null;
+      openGuide({ eyebrow: pEx.name, title: sub.text, pose: sub.pose, linkId: pEx.id + ':' + sub.id, vidKey: sub.vidKey, why: sub.why, steps: sub.steps, ok: sub.ok, no: sub.no });
+      return;
+    }
+    if (a === 'g-pb' || a === 'g-pp') {
+      var pd2 = getDay(el.getAttribute('data-d')), bi = parseInt(el.getAttribute('data-i'), 10);
+      var obj = a === 'g-pb' ? pd2.blocks[bi] : pd2.pillars[bi];
+      if (!obj) return;
+      editLinkKey = null;
+      openGuide({ eyebrow: pd2.name, title: obj.title, pose: obj.pose, linkId: pd2.id + '-' + a + bi, vidKey: obj.vidKey, why: obj.why, steps: obj.steps, ok: obj.ok, no: obj.no, fail: obj.fail });
+      return;
+    }
+
+    // Video Links
+    if (a === 'ed-vid') { var vk = el.getAttribute('data-k'); editLinkKey = editLinkKey === vk ? null : vk; if (document.getElementById('overlay').classList.contains('show') && guideCtx) openGuide(guideCtx); else render(); return; }
+    if (a === 'ed-cat') { var ck2 = el.getAttribute('data-k'); editLinkKey = editLinkKey === ck2 ? null : ck2; openCatalog(); return; }
+    if (a === 'sav-vid') {
+      var svk = el.getAttribute('data-k'), inp = document.getElementById('vi-' + svk), v = inp ? inp.value.trim() : '';
+      if (!v) delete state.links[svk];
+      else if (!isUrl(v)) { toast('URL inválida (usa https://)'); return; }
+      else state.links[svk] = v;
+      editLinkKey = null; save(); toast('Link guardado');
+      if (el.getAttribute('data-cat') === '1') openCatalog();
+      else if (document.getElementById('overlay').classList.contains('show') && guideCtx) openGuide(guideCtx);
+      else render();
+      return;
+    }
+    if (a === 'rst-vid') {
+      delete state.links[el.getAttribute('data-k')]; editLinkKey = null; save(); toast('Default restaurado');
+      if (el.getAttribute('data-cat') === '1') openCatalog();
+      else if (document.getElementById('overlay').classList.contains('show') && guideCtx) openGuide(guideCtx);
+      else render();
+      return;
+    }
+
+    // History Delete & Settings
+    if (a === 'del-ask') { delConfirmId = el.getAttribute('data-id'); render(); return; }
+    if (a === 'del-no') { delConfirmId = null; render(); return; }
+    if (a === 'del-ok') {
+      var did = el.getAttribute('data-id'), ent = null;
+      for (var z = 0; z < state.history.length; z++) if (state.history[z].id === did) ent = state.history[z];
+      state.history = state.history.filter(function (x) { return x.id !== did; });
+      if (ent) {
+        if (ent.exId === 'pool' && state.pool[ent.dayId]) state.pool[ent.dayId].done = false;
+        else if (state.sets[ent.exId] && state.sets[ent.exId][ent.sIdx]) state.sets[ent.exId][ent.sIdx].done = false;
+      }
+      delConfirmId = null; save(); toast('Eliminado'); render(); return;
+    }
+    if (a === 'tog-autorest') { state.autoRest = !state.autoRest; save(); openSettings(); return; }
+    if (a === 'exp-json') {
+      var bl = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), u = URL.createObjectURL(bl), lk = document.createElement('a');
+      lk.href = u; lk.download = 'kinetic-backup.json'; lk.click(); URL.revokeObjectURL(u); toast('JSON descargado'); return;
+    }
+    if (a === 'rst-test') {
+      var kept = Object.assign({}, state.links);
+      state = defState(); state.links = kept; stopExec(); stopRest(); save(); closeModal(); toast('Datos de prueba borrados'); render(); return;
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target.classList.contains('s-in')) {
+      var ex = e.target.getAttribute('data-ex'), i = parseInt(e.target.getAttribute('data-i'), 10), f = e.target.getAttribute('data-f');
+      if (state.sets[ex] && state.sets[ex][i]) { state.sets[ex][i][f] = e.target.value; save(); }
+    } else if (e.target.id === 'pool-note') {
+      var d = e.target.getAttribute('data-d');
+      if (!state.pool[d]) state.pool[d] = { done: false, note: '' };
+      state.pool[d].note = e.target.value; save();
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'p-flt') { state.filter = e.target.value; save(); render(); }
+    else if (e.target.id === 'imp-json') {
+      var f = e.target.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function (ev) {
+        try {
+          var p = JSON.parse(ev.target.result);
+          if (!p || !p.ladders) throw 0;
+          state = Object.assign(defState(), p); save(); closeModal(); toast('Respaldo importado'); render();
+        } catch (err) { toast('Archivo inválido'); }
+      };
+      r.readAsText(f);
+    }
+  });
+
+  // Init with error boundary
+  try { render(); } catch (e) {
+    document.getElementById('main').innerHTML = '<div class="card"><p class="muted">Error al iniciar. Recarga la página.</p></div>';
+  }
+})();
+</script>
+</body>
+</html>
