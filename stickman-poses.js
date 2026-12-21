@@ -1,20 +1,10 @@
 /* =========================================================
-   KINETIC v2.1 — Biblioteca Biomecánica (77 Movimientos)
-   Columna 2 segmentos (tl/tu), manos/pies, anclaje físico,
-   zonas musculares activas, vista frontal y flechas guía.
+   KINETIC v2.2 — Biblioteca Biomecánica (84 Movimientos)
+   4 apoyos calibrados (manos + rodillas en piso), ejercicios
+   de calentamiento individuales y mayor precisión articular.
    ========================================================= */
 
 window.KINETIC_POSES = (function () {
-  /* P(hx, hy, tl, ua1, fa1, th1, sh1, opt)
-     hx, hy : cadera (x, y) en viewBox 320x180
-     tl     : ángulo lumbar (0=der, 90=abajo, -90=arriba, 180=izq)
-     opt.tu : ángulo dorsal/pecho (default = tl)
-     opt.nk : ángulo cuello/cabeza (default = tu)
-     opt.g  : ángulo de mirada (default = nk + 90)
-     ua1/fa1/hd1 : brazo delantero (o derecho en view:"front")
-     ua2/fa2/hd2 : brazo trasero (o izquierdo en view:"front")
-     th1/sh1/ft1 : pierna delantera (o derecha en view:"front")
-     th2/sh2/ft2 : pierna trasera (o izquierda en view:"front") */
   function P(hx, hy, tl, ua1, fa1, th1, sh1, o) {
     const opt = o || {};
     const tu = opt.tu !== undefined ? opt.tu : tl;
@@ -45,7 +35,7 @@ window.KINETIC_POSES = (function () {
       active: ["sh", "el"], muscles: ["lats", "biceps"],
       cue: "CODOS 45° ADELANTE · PECHO A LA BARRA",
       phases: ["COLGADO ACTIVO", "TIRÓN AL PECHO"],
-      guides: [{ type: "arrow", d: "M126 112 L126 68" }],
+      guides: [{ type: "arrow", d: "M124 114 L124 68" }],
       frames: [
         P(160, 122, -90, -90, -90, 92, 95, { tu: -88, ft1: 95, ft2: 95, g: 0 }),
         P(150, 82, -84, 48, -82, 96, 102, { tu: -74, nk: -84, ft1: 102, ft2: 102, g: -15 })
@@ -409,7 +399,7 @@ window.KINETIC_POSES = (function () {
       ]
     },
 
-    /* ================= CALENTAMIENTO & MOVILIDAD ================= */
+    /* ================= CALENTAMIENTO & MOVILIDAD (INDIVIDUALES) ================= */
     cardio_jacks: {
       env: "floor", view: "front", dur: 880,
       anchor: { part: "floor", y: 154 },
@@ -419,6 +409,20 @@ window.KINETIC_POSES = (function () {
       frames: [
         P(160, 96, -90, 82, 86, 86, 90, { tu: -90, ua2: 98, fa2: 94, th2: 94, sh2: 90, ft1: 10, ft2: 170, g: 90 }),
         P(160, 86, -90, -56, -74, 66, 70, { tu: -90, ua2: -124, fa2: -106, th2: 114, sh2: 110, ft1: 20, ft2: 160, g: 90 })
+      ]
+    },
+    walk_warmup: {
+      env: "floor", dur: 1100, dir: 1, loopMode: "seq",
+      anchor: { part: "floor", y: 154 },
+      active: ["hip", "kn"], muscles: ["quads", "calves"],
+      cue: "5 MIN SUAVES · SUBIR TEMPERATURA SIN FATIGA",
+      phases: ["PASO DERECHO", "IMPULSO", "PASO IZQUIERDO", "IMPULSO"],
+      guides: [{ type: "arrow", d: "M196 96 L224 96" }],
+      frames: [
+        P(160, 96, -84, 118, 62, 62, 78, { tu: -84, ua2: 52, fa2: 14, th2: 116, sh2: 132, ft1: -10, ft2: 50, g: 0 }),
+        P(160, 94, -84, 92, 42, 88, 92, { tu: -84, ua2: 88, fa2: 40, th2: 92, sh2: 118, ft1: 0, ft2: 34, g: 0 }),
+        P(160, 96, -84, 52, 14, 116, 132, { tu: -84, ua2: 118, fa2: 62, th2: 62, sh2: 78, ft1: 50, ft2: -10, g: 0 }),
+        P(160, 94, -84, 88, 40, 92, 118, { tu: -84, ua2: 92, fa2: 42, th2: 88, sh2: 92, ft1: 34, ft2: 0, g: 0 })
       ]
     },
     mob_shoulders: {
@@ -434,6 +438,23 @@ window.KINETIC_POSES = (function () {
         P(160, 96, -90, 142, 142, 90, 90, { tu: -90, ua2: 146, fa2: 146, ft1: 0, ft2: 0, g: 0 })
       ]
     },
+    mob_elbows: {
+      env: "floor", view: "front", dur: 1700, loopMode: "seq",
+      anchor: { part: "floor", y: 154 },
+      active: ["el"], muscles: ["forearms", "biceps"],
+      cue: "HOMBROS QUIETOS · CÍRCULOS SOLO CON ANTEBRAZOS",
+      phases: ["ARRIBA", "AFUERA", "ABAJO", "ADENTRO"],
+      guides: [
+        { type: "arrow", d: "M118 46 Q104 62 118 78" },
+        { type: "arrow", d: "M202 46 Q216 62 202 78" }
+      ],
+      frames: [
+        P(160, 96, -90, 0, -90, 86, 90, { tu: -90, ua2: 180, fa2: -90, th2: 94, sh2: 90, ft1: 12, ft2: 168, g: 90 }),
+        P(160, 96, -90, 0, 0, 86, 90, { tu: -90, ua2: 180, fa2: 180, th2: 94, sh2: 90, ft1: 12, ft2: 168, g: 90 }),
+        P(160, 96, -90, 0, 90, 86, 90, { tu: -90, ua2: 180, fa2: 90, th2: 94, sh2: 90, ft1: 12, ft2: 168, g: 90 }),
+        P(160, 96, -90, 0, 168, 86, 90, { tu: -90, ua2: 180, fa2: 12, th2: 94, sh2: 90, ft1: 12, ft2: 168, g: 90 })
+      ]
+    },
     scap_pull: {
       env: "bar", dur: 2000, dir: 1,
       anchor: { part: "wr1", x: 160, y: 34 },
@@ -446,28 +467,77 @@ window.KINETIC_POSES = (function () {
         P(160, 114, -90, -90, -90, 90, 92, { tu: -86, ft1: 92, ft2: 92, g: 0 })
       ]
     },
+    scap_push: {
+      env: "floor", dur: 2200, dir: 1,
+      anchor: { part: "wr1", x: 194, y: 154 },
+      active: ["sh"], muscles: ["chest", "delts", "back"],
+      cue: "CODOS BLOQUEADOS · HUNDE Y EMPUJA ESCÁPULAS",
+      phases: ["RETRACCIÓN (JUNTA OMÓPLATOS)", "PROTRACCIÓN (EMPUJA PISO)"],
+      guides: [{ type: "arrow", d: "M172 114 L172 92" }],
+      frames: [
+        P(156, 122, -16, 86, 86, 152, 154, { tu: -8, nk: -12, hd1: 0, hd2: 0, ft1: 90, ft2: 90, g: 64 }),
+        P(156, 122, -14, 92, 92, 152, 154, { tu: -30, nk: -10, hd1: 0, hd2: 0, ft1: 90, ft2: 90, g: 72 })
+      ]
+    },
+    /* 4 apoyos calibrados: wr1=(186,154) => sh=(186,114), kn1 y an1 sobre y=151 */
     cat_camel: {
       env: "floor", dur: 2600, dir: 1,
       anchor: { part: "wr1", x: 186, y: 154 },
       active: ["sh", "hip"], muscles: ["back", "core"],
-      cue: "ARTICULA LUMBAR Y DORSAL SUAVE",
-      phases: ["GATO (REDONDEAR)", "CAMELLO (ARQUEAR)"],
-      guides: [{ type: "arrow", d: "M154 102 L154 122" }],
+      cue: "4 APOYOS · REDONDEA (GATO) Y ARQUEA (CAMELLO)",
+      phases: ["GATO (REDONDEAR ARRIBA)", "CAMELLO (ARQUEAR ABAJO)"],
+      guides: [{ type: "arrow", d: "M168 92 L168 122" }],
       frames: [
-        P(134, 120, -24, 90, 90, 94, 178, { tu: 14, nk: 42, hd1: 0, hd2: 0, ft1: 178, ft2: 178, g: 95 }),
-        P(134, 122, 18, 90, 90, 88, 178, { tu: -18, nk: -26, hd1: 0, hd2: 0, ft1: 178, ft2: 178, g: -12 })
+        P(152, 126, -45, 90, 90, 88, 180, { tu: 2, nk: 22, hd1: 0, hd2: 0, ft1: 180, ft2: 180, g: 112 }),
+        P(152, 126, 6, 90, 90, 88, 180, { tu: -44, nk: -22, hd1: 0, hd2: 0, ft1: 180, ft2: 180, g: -12 })
       ]
     },
     wrist_rocks: {
       env: "floor", dur: 2200, dir: 1,
+      anchor: { part: "wr1", x: 186, y: 154 },
+      active: ["wr"], muscles: ["forearms"],
+      cue: "RODILLAS EN PISO · HOMBROS PASAN MUÑECAS",
+      phases: ["PESO ATRÁS", "INCLINAR SOBRE MUÑECAS"],
+      guides: [{ type: "arrow", d: "M170 92 L206 92" }],
+      frames: [
+        P(140, 127, -18, 72, 72, 68, 180, { tu: -18, nk: -12, hd1: 0, hd2: 0, ft1: 180, ft2: 180, g: 52 }),
+        P(164, 127, -18, 108, 108, 112, 180, { tu: -18, nk: -12, hd1: 0, hd2: 0, ft1: 180, ft2: 180, g: 64 })
+      ]
+    },
+    wrist_reverse: {
+      env: "floor", dur: 2600, dir: 1,
+      anchor: { part: "wr1", x: 186, y: 154 },
+      active: ["wr"], muscles: ["forearms"],
+      cue: "DEDOS HACIA RODILLAS · LLEVA CADERA ATRÁS",
+      phases: ["NEUTRO", "ESTIRAR ANTEBRAZO (25s)"],
+      guides: [{ type: "arrow", d: "M154 112 L124 112" }],
+      frames: [
+        P(150, 127, -18, 86, 86, 86, 180, { tu: -18, nk: -12, hd1: 180, hd2: 180, ft1: 180, ft2: 180, g: 58 }),
+        P(132, 128, -18, 66, 66, 60, 180, { tu: -18, nk: -10, hd1: 180, hd2: 180, ft1: 180, ft2: 180, g: 48 })
+      ]
+    },
+    wrist_palmlifts: {
+      env: "floor", dur: 1900, dir: 1,
+      anchor: { part: "hd1", x: 194, y: 154 },
+      active: ["wr"], muscles: ["forearms"],
+      cue: "CODOS RECTOS · DESPEGA EL TALÓN DE LA PALMA",
+      phases: ["PALMA PLANA", "SUBIR TALÓN (DEDOS FIJOS)"],
+      guides: [{ type: "arrow", d: "M182 146 L182 128" }],
+      frames: [
+        P(152, 127, -19, 90, 90, 90, 180, { tu: -19, nk: -12, hd1: 0, hd2: 0, ft1: 180, ft2: 180, g: 60 }),
+        P(152, 125, -24, 90, 90, 90, 180, { tu: -24, nk: -14, hd1: 58, hd2: 58, ft1: 180, ft2: 180, g: 62 })
+      ]
+    },
+    wrist_dorsal: {
+      env: "floor", dur: 2200, dir: 1,
       anchor: { part: "wr1", x: 184, y: 154 },
       active: ["wr"], muscles: ["forearms"],
-      cue: "RODILLAS EN PISO · REGULA EL PESO",
-      phases: ["ATRÁS", "INCLINAR SOBRE MUÑECAS"],
-      guides: [{ type: "arrow", d: "M152 100 L188 100" }],
+      cue: "DORSO DE LA MANO SUAVE · SIN DOLOR",
+      phases: ["APOYO SUAVE DORSO", "CERRAR PUÑOS SUAVE"],
+      guides: [{ type: "arrow", d: "M162 104 L182 104" }],
       frames: [
-        P(126, 124, -12, 74, 74, 108, 178, { tu: -10, hd1: 0, hd2: 0, ft1: 178, ft2: 178, g: 45 }),
-        P(144, 122, -6, 108, 108, 86, 178, { tu: -6, hd1: 0, hd2: 0, ft1: 178, ft2: 178, g: 60 })
+        P(146, 127, -18, 82, 82, 82, 180, { tu: -18, nk: -12, hd1: 180, hd2: 180, ft1: 180, ft2: 180, g: 58 }),
+        P(152, 127, -18, 92, 92, 92, 180, { tu: -18, nk: -12, hd1: 146, hd2: 146, ft1: 180, ft2: 180, g: 62 })
       ]
     },
     mob_ankle: {
@@ -480,6 +550,18 @@ window.KINETIC_POSES = (function () {
       frames: [
         P(168, 118, -86, 10, 6, 20, 92, { tu: -86, ft1: 0, th2: 108, sh2: 178, ft2: 90, g: 0 }),
         P(182, 120, -82, 4, 0, 14, 72, { tu: -82, ft1: 0, th2: 118, sh2: 178, ft2: 90, g: 0 })
+      ]
+    },
+    mob_hip9090: {
+      env: "floor", view: "front", dur: 2600,
+      anchor: { part: "hip", x: 160, y: 144 },
+      active: ["hip", "kn"], muscles: ["glutes", "quads"],
+      cue: "ROTA AMBAS RODILLAS DE LADO A LADO SIN MANOS",
+      phases: ["90/90 DERECHA", "90/90 IZQUIERDA"],
+      guides: [{ type: "arrow", d: "M126 112 Q160 96 194 112" }],
+      frames: [
+        P(160, 144, -90, 58, 80, 18, 102, { tu: -90, ua2: 122, fa2: 100, th2: 12, sh2: 94, ft1: 16, ft2: 12, g: 90 }),
+        P(160, 144, -90, 58, 80, 168, 86, { tu: -90, ua2: 122, fa2: 100, th2: 162, sh2: 78, ft1: 168, ft2: 164, g: 90 })
       ]
     },
 
@@ -684,7 +766,7 @@ window.KINETIC_POSES = (function () {
     },
     calf_raise: {
       env: "step", dur: 2600, dir: 1,
-      anchor: { part: "an1", x: 158, y: 134, yOnly: false },
+      anchor: { part: "an1", x: 158, y: 134 },
       active: ["an"], muscles: ["calves"],
       cue: "PAUSA 2s ABAJO ESTIRANDO · CERO REBOTE",
       phases: ["ESTIRAR ABAJO (2s)", "MÁXIMA PUNTA ARRIBA"],
@@ -905,16 +987,17 @@ window.KINETIC_POSES = (function () {
         P(164, 96, -86, -18, -94, 80, 90, { tu: -84, ua2: 100, fa2: 100, ft1: 0, ft2: 0, g: 0 })
       ]
     },
+    /* Calibrado: kn1 en (122,151) y manos deslizándose en el suelo */
     flex_puppy: {
       env: "floor", dur: 2800, dir: 1,
-      anchor: { part: "wr1", x: 214, y: 154 },
+      anchor: { part: "kn1", x: 124, y: 151 },
       active: ["sh"], muscles: ["lats", "delts", "chest"],
       cue: "60s · HUNDE PECHO Y AXILAS AL SUELO",
       phases: ["CADERA SOBRE RODILLAS", "HUNDIR PECHO"],
       guides: [{ type: "arrow", d: "M162 114 L162 142" }],
       frames: [
-        P(122, 114, 14, 14, 8, 92, 178, { tu: 26, nk: 22, hd1: 0, hd2: 0, ft1: 178, ft2: 178, g: 85 }),
-        P(122, 114, 22, 6, 2, 92, 178, { tu: 38, nk: 28, hd1: 0, hd2: 0, ft1: 178, ft2: 178, g: 90 })
+        P(124, 126, 16, 18, 16, 90, 180, { tu: 22, nk: 18, hd1: 0, hd2: 0, ft1: 180, ft2: 180, g: 82 }),
+        P(124, 126, 26, 10, 8, 90, 180, { tu: 34, nk: 22, hd1: 0, hd2: 0, ft1: 180, ft2: 180, g: 88 })
       ]
     },
     flex_lat: {
