@@ -1,5 +1,7 @@
 /* =========================================================
-   KINETIC v2 — Base de Datos (Rutina, Escaleras, Guías y Videos)
+   KINETIC v2.2 — Base de Datos (Rutina, Escaleras, Guías y Videos)
+   Todos los ejercicios de calentamiento y flexibilidad separados
+   individualmente con su animación y guía técnica propia.
    ========================================================= */
 
 window.KINETIC_DATA = (function () {
@@ -869,7 +871,7 @@ window.KINETIC_DATA = (function () {
     }
   };
 
-  /* ---------- BLOQUES INTERNOS REUTILIZABLES (se integran dentro de cada día) ---------- */
+  /* ---------- BLOQUES DE CALENTAMIENTO Y FLEXIBILIDAD (EJERCICIOS INDIVIDUALES) ---------- */
   const WARMUP_UPPER = {
     id: "warmup_upper",
     phase: "Calentamiento",
@@ -877,80 +879,205 @@ window.KINETIC_DATA = (function () {
     mode: "checklist",
     duration: "15 min",
     defaultTimer: 25,
-    anim: "wrist_rocks",
+    anim: "cardio_jacks",
     videoId: "warmup_wrists",
-    why: "Sube temperatura, lubrica hombros/codos y blinda tus muñecas antes de cargar peso corporal. Nunca hagas estiramientos largos en frío aquí.",
+    why: "Sube temperatura, lubrica hombros/codos y blinda tus muñecas antes de cargar peso corporal. Cada ejercicio tiene su propia animación y guía.",
     items: [
       {
         id: "wu_cardio",
-        name: "Cardio ligero (Jumping Jacks o cuerda)",
+        name: "Jumping Jacks o cuerda suave",
         cue: "3 min suaves hasta entrar en calor",
         defaultTimer: 60,
         anim: "cardio_jacks",
         videoId: "warmup_mob",
-        steps: ["Salta suave a ritmo cómodo sin agotarte.", "Respira profundo para subir el pulso."],
-        do: ["Ritmo ligero y fluido"],
+        why: "Eleva la temperatura corporal y el flujo sanguíneo a músculos y tendones sin cansarte.",
+        steps: [
+          "Salta suave abriendo piernas y llevando brazos sobre la cabeza.",
+          "Mantén un ritmo fluido donde puedas hablar sin ahogarte durante 3 minutos."
+        ],
+        do: ["Aterrizaje suave en puntas", "Respiración fluida"],
         dont: ["Cansarte antes de empezar fuerza"]
       },
       {
         id: "wu_shoulders",
-        name: "Círculos y dislocaciones de hombro",
-        cue: "10 reps adelante + 10 atrás con palo/banda",
+        name: "Dislocaciones de hombro (palo o banda)",
+        cue: "10 reps adelante + 10 atrás · codos rectos",
         defaultTimer: 30,
         anim: "mob_shoulders",
         videoId: "warmup_mob",
-        steps: ["Toma un palo de escoba con agarre amplio.", "Pasa los brazos por encima de la cabeza hasta atrás sin doblar codos y vuelve."],
-        do: ["Codos rectos todo el recorrido"],
-        dont: ["Forzar un agarre demasiado cerrado que duela"]
+        why: "Abre pecho y cápsula del hombro para dominadas, fondos y Handstand.",
+        steps: [
+          "Sujeta un palo de escoba o banda elástica con agarre bien amplio.",
+          "Sube los brazos por encima de la cabeza hasta tocar la espalda baja SIN doblar codos y regresa al frente."
+        ],
+        do: ["Codos 100% rectos todo el recorrido", "Agarre cómodo sin dolor"],
+        dont: ["Doblar un codo para pasar atrás", "Arquear la espalda baja"]
       },
       {
-        id: "wu_scap",
-        name: "Activación escapular (colgado + en plancha)",
-        cue: "10 scapular pull-ups + 10 scapular push-ups",
+        id: "wu_elbows",
+        name: "Círculos de codos",
+        cue: "10 hacia adentro + 10 hacia afuera",
+        defaultTimer: 20,
+        anim: "mob_elbows",
+        videoId: "warmup_mob",
+        why: "Lubrica el tendón del bíceps y la articulación del codo antes de tirar y empujar.",
+        steps: [
+          "Eleva los brazos en cruz (hombros quietos a 90°).",
+          "Dibuja círculos amplios y lentos únicamente con los antebrazos hacia adentro y luego hacia afuera."
+        ],
+        do: ["Hombros fijos", "Movimiento amplio y lento"],
+        dont: ["Sacudir los brazos rápido sin control"]
+      },
+      {
+        id: "wu_scap_pull",
+        name: "Scapular Pull-Ups (Colgado en barra)",
+        cue: "10 reps lentas · brazos 100% estirados",
         defaultTimer: 30,
         anim: "scap_pull",
         videoId: "warmup_mob",
-        steps: ["Colgado con brazos rectos, baja los hombros juntando omóplatos y suelta (10).", "En plancha, empuja el piso redondeando espalda alta y hunde suave (10)."],
-        do: ["Mover solo los omóplatos, brazos rectos"],
-        dont: ["Doblar los codos"]
+        why: "Despierta el trapecio inferior y enseña a iniciar toda dominada desde los omóplatos.",
+        steps: [
+          "Cuélgate de la barra dejando subir los hombros hacia las orejas.",
+          "Sin doblar los codos, baja los hombros separándolos de las orejas, aguanta 1 s arriba y vuelve a soltar."
+        ],
+        do: ["Codos completamente bloqueados", "Pausa de 1 s con pecho abierto"],
+        dont: ["Flexionar los brazos como media dominada"]
       },
       {
-        id: "wu_elbows_spine",
-        name: "Codos, Gato-Camello y Tobillos",
-        cue: "10 círculos codos · 10 Gato-Camello · 10 tobillos/lado",
+        id: "wu_scap_push",
+        name: "Scapular Push-Ups (En plancha)",
+        cue: "10 reps lentas · empuja y junta omóplatos",
+        defaultTimer: 30,
+        anim: "scap_push",
+        videoId: "warmup_mob",
+        why: "Activa el serrato anterior (vital para Handstand, Planche y cuidar hombros en flexiones).",
+        steps: [
+          "En posición de plancha con brazos rectos y abdomen firme.",
+          "Hunde el pecho juntando los omóplatos atrás, y luego empuja fuerte el piso separándolos (redondea espalda alta)."
+        ],
+        do: ["Codos 100% rectos todo el tiempo", "Abdomen estable"],
+        dont: ["Dejar caer la cadera", "Doblar los codos"]
+      },
+      {
+        id: "wu_catcamel",
+        name: "Gato-Camello (Movilidad de columna)",
+        cue: "10 ciclos lentos en 4 apoyos",
         defaultTimer: 30,
         anim: "cat_camel",
         videoId: "warmup_mob",
-        steps: ["Círculos lentos con antebrazos.", "En 4 apoyos, arquea y redondea la columna suave.", "Frente a una pared, lleva rodilla a tocar pared sin despegar talón."],
-        do: ["Movimientos lentos y controlados"],
-        dont: ["Rebotar rápido"]
+        why: "Desbloquea vértebra por vértebra la columna lumbar y dorsal antes de Hollow, Puente o cargas.",
+        steps: [
+          "En 4 apoyos (manos bajo hombros, rodillas bajo cadera).",
+          "Exhala empujando el piso y redondeando toda la espalda hacia el techo (Gato).",
+          "Inhala hundiendo el abdomen y abriendo el pecho hacia adelante (Camello)."
+        ],
+        do: ["Coordinar con la respiración", "Mover lumbar y dorsal suave"],
+        dont: ["Rebotar rápido", "Forzar el cuello hacia atrás"]
       },
       {
-        id: "wu_wrists_safe",
-        name: "Rutina segura de muñecas (en 4 apoyos)",
-        cue: "15 balanceos · 10 círculos · 25s inverso · 15 palm lifts · 10 dorso suave",
-        defaultTimer: 25,
+        id: "wu_ankle",
+        name: "Movilidad de tobillos contra pared",
+        cue: "10 reps por pie · talón siempre pegado",
+        defaultTimer: 30,
+        anim: "mob_ankle",
+        videoId: "warmup_mob",
+        why: "Mantiene tobillos flexibles para sentadillas, saltos y caídas acrobáticas limpias.",
+        steps: [
+          "Coloca la punta de un pie a unos 8–10 cm de una pared.",
+          "Lleva la rodilla hacia adelante intentando tocar la pared SIN que el talón se despegue del piso."
+        ],
+        do: ["Talón 100% pegado al suelo", "Rodilla alineada con el segundo dedo"],
+        dont: ["Levantar el talón para llegar a la pared"]
+      },
+      {
+        id: "wu_wrist_rocks",
+        name: "Muñecas 1: Balanceos y círculos en 4 apoyos",
+        cue: "15 balanceos adelante/atrás + 10 círculos/lado",
+        defaultTimer: 30,
         anim: "wrist_rocks",
         videoId: "warmup_wrists",
+        why: "Prepara la extensión de muñeca con carga progresiva controlada por tus rodillas.",
         steps: [
-          "Siempre con rodillas en el piso para regular cuánto peso cargas.",
-          "Balanceos adelante/atrás (15) y círculos (10/lado).",
-          "Dedos apuntando a tus rodillas, lleva cadera atrás suave (25 s).",
-          "Palm lifts (15) y apoyo suave del dorso de la mano intentando cerrar puños (10)."
+          "En 4 apoyos con palmas planas y dedos bien abiertos (codos rectos).",
+          "Lleva tus hombros adelante superando la línea de tus muñecas y vuelve atrás (15 reps), luego haz círculos amplios (10 por lado)."
         ],
-        do: ["Regular peso con las rodillas", "Codos rectos"],
-        dont: ["Hacer flexiones sobre nudillos/dorso en plancha completa en frío"]
+        do: ["Regular el peso acercando o alejando rodillas", "Codos bloqueados"],
+        dont: ["Despegar la base de la palma al ir adelante"]
       },
       {
-        id: "wu_core_act",
-        name: "Activación rápida de Core",
-        cue: "20 s Hollow Body + 20 s Plancha Invertida",
+        id: "wu_wrist_rev",
+        name: "Muñecas 2: Estiramiento inverso (dedos atrás)",
+        cue: "25 s sostenidos · dedos mirando a tus rodillas",
+        defaultTimer: 25,
+        anim: "wrist_reverse",
+        videoId: "warmup_wrists",
+        why: "Estira flexores de antebrazo y previene sobrecarga en Handstand y Pseudo-Planche.",
+        steps: [
+          "En 4 apoyos, gira las manos para que los dedos apunten hacia tus rodillas.",
+          "Con codos rectos, lleva la cadera hacia atrás lentamente hasta sentir tensión suave en el antebrazo y sostén 25 s."
+        ],
+        do: ["Tensión suave y progresiva", "Respirar tranquilo"],
+        dont: ["Despegar el talón de la palma", "Forzar hasta sentir dolor agudo"]
+      },
+      {
+        id: "wu_wrist_palm",
+        name: "Muñecas 3: Palm Lifts (Despegar palmas)",
+        cue: "15 reps controladas · fortalece flexores",
+        defaultTimer: 25,
+        anim: "wrist_palmlifts",
+        videoId: "warmup_wrists",
+        why: "Fortalece directamente los dedos y muñecas para frenar caídas en Handstand y Rana.",
+        steps: [
+          "En 4 apoyos con codos rectos y nudillos pegados al suelo.",
+          "Eleva la base de las palmas dejando dedos y nudillos firmes en el piso, y baja lento sin golpear."
+        ],
+        do: ["Subir y bajar con control", "Codos totalmente rectos"],
+        dont: ["Doblar codos para facilitar la subida"]
+      },
+      {
+        id: "wu_wrist_dorsal",
+        name: "Muñecas 4: Apoyo dorsal suave",
+        cue: "10 reps muy suaves · intenta cerrar puños",
+        defaultTimer: 20,
+        anim: "wrist_dorsal",
+        videoId: "warmup_wrists",
+        why: "Acondiciona la cara posterior de la muñeca (extensores) de forma segura sin sobrecarga.",
+        steps: [
+          "Arrodillado con poco peso adelante, apoya suavemente el DORSO de las manos en el suelo (dedos hacia ti).",
+          "Con codos rectos, intenta cerrar y abrir los puños lentamente 10 veces."
+        ],
+        do: ["Cargar muy poco peso (rodillas cerca)", "Cero dolor articular"],
+        dont: ["Hacer esto en plancha completa cargando todo tu cuerpo"]
+      },
+      {
+        id: "wu_hollow",
+        name: "Activación Core 1: Hollow Body",
+        cue: "1 × 20 s · lumbar 100% aplastada al piso",
         defaultTimer: 20,
         anim: "hollow_hold",
         videoId: "hollow_body",
-        steps: ["1 serie de 20 s de Hollow con lumbar pegada al piso.", "1 serie de 20 s de Plancha Invertida apretando glúteos."],
-        do: ["Despertar abdomen y glúteos sin fatigar"],
-        dont: ["Llegar al fallo"]
+        why: "Conecta el abdomen con la pelvis para que todo tu cuerpo actúe como un bloque firme.",
+        steps: [
+          "Boca arriba, aplasta la espalda baja contra el suelo.",
+          "Eleva omóplatos y pies estirados sosteniendo 20 s sin fatigarte."
+        ],
+        do: ["Lumbar totalmente pegada al suelo"],
+        dont: ["Llegar al fallo antes de entrenar"]
+      },
+      {
+        id: "wu_revplank",
+        name: "Activación Core 2: Plancha Invertida",
+        cue: "1 × 20 s · glúteos apretados y pecho abierto",
+        defaultTimer: 20,
+        anim: "reverse_plank",
+        videoId: "reverse_plank",
+        why: "Despierta glúteos, espalda baja y abre hombros antes de tirar o empujar.",
+        steps: [
+          "Sentado con piernas estiradas, manos bajo hombros.",
+          "Sube la cadera en línea recta apretando glúteos durante 20 s."
+        ],
+        do: ["Cuerpo recto y glúteos activos"],
+        dont: ["Dejar caer la cabeza totalmente atrás"]
       }
     ]
   };
@@ -962,7 +1089,7 @@ window.KINETIC_DATA = (function () {
     mode: "checklist",
     duration: "15 min",
     defaultTimer: 45,
-    anim: "flex_puppy",
+    anim: "flex_chest",
     videoId: "flex_upper",
     why: "Abrir pecho, dorsales y hombros desbloquea tu línea de Handstand, protege el manguito rotador y facilita la ondulación de Mariposa.",
     items: [
@@ -973,7 +1100,11 @@ window.KINETIC_DATA = (function () {
         defaultTimer: 45,
         anim: "flex_chest",
         videoId: "flex_upper",
-        steps: ["Apoya antebrazo en un marco o pared a 90°.", "Da un pequeño paso adelante y gira el pecho suavemente hacia el lado contrario."],
+        why: "Libera el pectoral acortado por flexiones, fondos y estar sentado.",
+        steps: [
+          "Apoya el antebrazo en un marco de puerta o pared a 90°.",
+          "Da un paso suave hacia adelante y gira el pecho ligeramente al lado contrario."
+        ],
         do: ["Respirar profundo y exhalar lento"],
         dont: ["Forzar hasta sentir hormigueo en los dedos"]
       },
@@ -984,18 +1115,26 @@ window.KINETIC_DATA = (function () {
         defaultTimer: 60,
         anim: "flex_puppy",
         videoId: "flex_upper",
-        steps: ["De rodillas, cadera justo encima de las rodillas.", "Camina con las manos al frente y deja que tu pecho se hunda hacia el piso."],
+        why: "Abre flexión de hombros y extensión torácica a la vez, exactamente lo que exige un Handstand recto.",
+        steps: [
+          "De rodillas, deja la cadera justo encima de las rodillas (sin sentarte atrás).",
+          "Camina con las manos bien al frente y deja que tu pecho y axilas se hundan hacia el suelo."
+        ],
         do: ["Relajar axilas hacia el suelo", "Exhalar para ceder 1 cm más"],
         dont: ["Sentarte sobre los talones"]
       },
       {
         id: "fu_lats",
-        name: "Estiramiento de dorsales",
-        cue: "45 s · colgado relajado o sujetando un poste",
+        name: "Estiramiento de dorsales en poste/marco",
+        cue: "45 s · cadera atrás, torso se hunde",
         defaultTimer: 45,
         anim: "flex_lat",
         videoId: "flex_upper",
-        steps: ["Sujeta un poste/marco a la altura del pecho y lleva la cadera atrás hundiendo el torso."],
+        why: "Suelta la tensión de los dorsales tras dominadas, Muscle Up o natación.",
+        steps: [
+          "Sujeta un poste o marco a la altura del pecho.",
+          "Lleva la cadera hacia atrás dejando caer el torso entre tus brazos estirados."
+        ],
         do: ["Sentir el estiramiento a lo largo del costado"],
         dont: ["Tensar el cuello"]
       },
@@ -1006,7 +1145,11 @@ window.KINETIC_DATA = (function () {
         defaultTimer: 30,
         anim: "flex_wrist",
         videoId: "warmup_wrists",
-        steps: ["Brazo recto al frente, jala dedos suavemente hacia ti con la otra mano (30 s arriba, 30 s abajo)."],
+        why: "Descarga los flexores y extensores del antebrazo después del trabajo de agarre y curls.",
+        steps: [
+          "Extiende un brazo al frente con codo recto.",
+          "Con la otra mano jala suavemente los dedos hacia ti 30 s con palma arriba y 30 s con palma abajo."
+        ],
         do: ["Tensión suave y sostenida"],
         dont: ["Tirar bruscamente de los dedos"]
       }
@@ -1020,7 +1163,7 @@ window.KINETIC_DATA = (function () {
     mode: "checklist",
     duration: "15 min",
     defaultTimer: 60,
-    anim: "flex_pike",
+    anim: "flex_psoas",
     videoId: "flex_lower",
     why: "Ganar flexibilidad en isquiotibiales y cadera hace el L-Sit muchísimo más fácil y cuida tu espalda baja en piernas y puente.",
     items: [
@@ -1031,8 +1174,12 @@ window.KINETIC_DATA = (function () {
         defaultTimer: 60,
         anim: "flex_psoas",
         videoId: "flex_lower",
-        steps: ["Rodilla trasera apoyada en colchoneta, pie delantero firme.", "Aprieta el glúteo de atrás y empuja suavemente la cadera al frente."],
-        do: ["Torso erguido y glúteo apretado"],
+        why: "Libera flexores de cadera acortados y mejora la extensión para Puente y Dragon Flag.",
+        steps: [
+          "Apoya la rodilla trasera en colchoneta y pie delantero firme al frente.",
+          "Aprieta el glúteo de atrás y empuja suavemente la cadera hacia adelante manteniendo el torso erguido."
+        ],
+        do: ["Torso erguido y glúteo trasero apretado"],
         dont: ["Arquear la espalda baja en exceso"]
       },
       {
@@ -1042,8 +1189,12 @@ window.KINETIC_DATA = (function () {
         defaultTimer: 60,
         anim: "flex_pike",
         videoId: "flex_lower",
-        steps: ["Sentado con piernas estiradas adelante.", "Inclínate desde la cadera buscando pegar el abdomen a los muslos, no la frente a las rodillas."],
-        do: ["Espalda lo más recta posible", "Puntas de pies activas"],
+        why: "Alarga isquiotibiales para que puedas subir las piernas en el L-Sit sin que tire la parte trasera del muslo.",
+        steps: [
+          "Sentado con piernas estiradas juntas al frente.",
+          "Inclínate desde la cadera buscando acercar el abdomen a los muslos, no la frente a las rodillas."
+        ],
+        do: ["Espalda lo más larga posible", "Puntas de pies activas"],
         dont: ["Encorvar solo la espalda alta"]
       },
       {
@@ -1053,7 +1204,11 @@ window.KINETIC_DATA = (function () {
         defaultTimer: 60,
         anim: "flex_butterfly",
         videoId: "flex_lower",
-        steps: ["Junta plantas de los pies cerca de la cadera.", "Con espalda recta, deja bajar las rodillas hacia el piso."],
+        why: "Abre la ingle y mejora la movilidad lateral de cadera.",
+        steps: [
+          "Junta las plantas de los pies cerca de la cadera.",
+          "Con la espalda recta, deja bajar las rodillas hacia el suelo ayudándote con la exhalación."
+        ],
         do: ["Respiración lenta para soltar tensión"],
         dont: ["Rebotar fuerte con las rodillas"]
       },
@@ -1064,8 +1219,12 @@ window.KINETIC_DATA = (function () {
         defaultTimer: 60,
         anim: "flex_pancake",
         videoId: "flex_lower",
-        steps: ["Sentado con piernas abiertas lo más amplio que puedas cómodamente.", "Camina con las manos adelante manteniendo la espalda larga."],
-        do: ["Rotar la pelvis hacia adelante"],
+        why: "Movilidad combinada de aductores e isquiotibiales (clave para Straddle Dragon Flag y prensa en Handstand).",
+        steps: [
+          "Sentado con las piernas abiertas lo más amplio que puedas cómodamente.",
+          "Rota la pelvis hacia adelante y camina con las manos al frente manteniendo la espalda larga."
+        ],
+        do: ["Rotar pelvis adelante", "Rodillas mirando al techo"],
         dont: ["Dejar caer las rodillas hacia adentro"]
       },
       {
@@ -1075,8 +1234,12 @@ window.KINETIC_DATA = (function () {
         defaultTimer: 45,
         anim: "flex_cobra",
         videoId: "bridge",
-        steps: ["Boca abajo, apoya antebrazos o palmas y abre el pecho hacia arriba alejando hombros de orejas."],
-        do: ["Abrir el pecho, glúteos suaves"],
+        why: "Abre abdomen y columna torácica preparando el arco de espalda de forma segura.",
+        steps: [
+          "Boca abajo, apoya antebrazos (Esfinge) o palmas (Cobra) y eleva el pecho.",
+          "Aleja los hombros de las orejas y respira profundo."
+        ],
+        do: ["Abrir el pecho, hombros abajo"],
         dont: ["Pellizcar la zona lumbar"]
       }
     ]
@@ -1451,40 +1614,58 @@ window.KINETIC_DATA = (function () {
           mode: "checklist",
           duration: "10 min",
           defaultTimer: 30,
-          anim: "mob_ankle",
+          anim: "walk_warmup",
           videoId: "warmup_mob",
-          why: "Prepara rodillas, cadera y tobillos antes de cargar máquinas pesadas.",
+          why: "Prepara rodillas, cadera y tobillos paso a paso antes de cargar máquinas pesadas.",
           items: [
             {
               id: "mw_bike",
               name: "Bici estática o caminata inclinada",
               cue: "5 min suaves para subir temperatura",
               defaultTimer: 60,
-              anim: "cardio_jacks",
+              anim: "walk_warmup",
               videoId: "warmup_mob",
-              steps: ["5 minutos a intensidad muy cómoda."],
-              do: ["Entrar en calor sin fatigar cuádriceps"],
+              why: "Lubrica rodillas y sube el pulso sin fatigar los cuádriceps.",
+              steps: ["5 minutos a intensidad muy cómoda en caminadora o bicicleta."],
+              do: ["Entrar en calor sin fatigar piernas"],
               dont: ["Hacer cardio intenso antes de fuerza"]
             },
             {
-              id: "mw_mob",
-              name: "Movilidad de tobillos y cadera 90/90",
-              cue: "12 tobillos por lado + 10 rotaciones de cadera",
+              id: "mw_ankle",
+              name: "Movilidad de tobillos contra pared",
+              cue: "12 reps por pie · talón siempre pegado",
               defaultTimer: 30,
               anim: "mob_ankle",
               videoId: "warmup_mob",
-              steps: ["Rodilla hacia adelante sin despegar talón.", "Sentado, rota rodillas de lado a lado en 90/90."],
-              do: ["Rango cómodo y fluido"],
-              dont: ["Forzar dolor en rodilla"]
+              why: "Permite bajar más profundo en Búlgara y Prensa sin levantar el talón.",
+              steps: ["Punta del pie cerca de la pared; empuja la rodilla hacia adelante sin despegar el talón."],
+              do: ["Talón 100% pegado al piso"],
+              dont: ["Forzar dolor en el empeine"]
+            },
+            {
+              id: "mw_hip9090",
+              name: "Rotaciones de cadera 90/90",
+              cue: "10 cambios lentos de lado a lado",
+              defaultTimer: 30,
+              anim: "mob_hip9090",
+              videoId: "warmup_mob",
+              why: "Abre rotación interna y externa de cadera para proteger rodillas y lumbar.",
+              steps: [
+                "Sentado en el piso con ambas rodillas dobladas a 90° hacia un costado.",
+                "Gira ambas rodillas suavemente hacia el lado contrario manteniendo el pecho alto."
+              ],
+              do: ["Movimiento fluido y controlado"],
+              dont: ["Encorvar la espalda"]
             },
             {
               id: "mw_approx",
-              name: "2 series de aproximación en Búlgara sin peso",
-              cue: "2 × 8 reps por pierna solo con peso corporal",
+              name: "Aproximación: Sentadilla Búlgara sin peso",
+              cue: "2 × 8 reps por pierna solo peso corporal",
               defaultTimer: 30,
               anim: "bulgarian_squat",
               videoId: "bulgarian",
-              steps: ["Ajusta la distancia al banco antes de agarrar las mancuernas."],
+              why: "Encuentra la distancia exacta al banco y activa glúteo antes de agarrar mancuernas.",
+              steps: ["Ajusta la distancia al banco y haz 2 series suaves de 8 reps por pierna."],
               do: ["Encontrar tu postura exacta sin perder equilibrio"],
               dont: ["Saltar directo a las mancuernas pesadas"]
             }
@@ -2150,7 +2331,7 @@ window.KINETIC_DATA = (function () {
           mode: "checklist",
           duration: "20 min",
           defaultTimer: 60,
-          anim: "flex_pancake",
+          anim: "flex_chest",
           videoId: "flex_lower",
           why: "Cierre de semana combinando hombros, espalda y tren inferior para consolidar ganancias reales de rango.",
           items: [
