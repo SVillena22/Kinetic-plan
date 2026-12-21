@@ -1,4 +1,4 @@
-const CACHE_NAME = "kinetic-offline-v3";
+const CACHE_NAME = "kinetic-offline-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
