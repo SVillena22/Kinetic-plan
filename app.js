@@ -1,5 +1,7 @@
 /* =========================================================
-   KINETIC v2 — Lógica Principal (Vanilla JS, Cero Dependencias)
+   KINETIC v2.2 — Lógica Principal (Vanilla JS, Cero Dependencias)
+   Selector compacto de 7 días + resumen, calentamiento/flexibilidad
+   interactivo por ejercicio, escaleras sincronizadas y temporizador.
    ========================================================= */
 
 (function () {
@@ -26,7 +28,6 @@
   }
 
   function todayIndex() {
-    // 0 = Lunes ... 6 = Domingo
     return (new Date().getDay() + 6) % 7;
   }
 
@@ -124,10 +125,12 @@
 
   let state = loadState();
 
-  /* ---------- ESTADO DE INTERFAZ (NO PERSISTENTE) ---------- */
+  /* ---------- ESTADO DE INTERFAZ ---------- */
   const ui = {
     tab: "routine", // "routine" | "ladders" | "progress"
-    viewDayId: null, // null = lista de días, string = vista de día
+    selectedDayId: DATA.DAYS[todayIndex()].id,
+    viewDayId: null, // null = selector de 7 días + resumen, string = entreno activo
+    checkFocus: {}, // { [stepId]: index }
     toastTimer: null
   };
 
@@ -139,7 +142,7 @@
 
   const timer = {
     stepKey: "",
-    mode: "rest", // "work" (Temporizador) | "rest" (Descanso)
+    mode: "rest",
     workSelected: 30,
     restSelected: 90,
     remaining: 90,
@@ -285,10 +288,25 @@
     return state.activeSession;
   }
 
+  function getChecklistFocusIndex(step, sess) {
+    const stored = ui.checkFocus[step.id];
+    if (typeof stored === "number" && stored >= 0 && stored < step.items.length) {
+      return stored;
+    }
+    const firstPending = step.items.findIndex((it) => !sess.checks[it.id]);
+    const idx = firstPending >= 0 ? firstPending : 0;
+    ui.checkFocus[step.id] = idx;
+    return idx;
+  }
+
+  function stepStorageKey(step) {
+    return step.mode === "ladder" ? `${step.id}_L${step.level}` : step.id;
+  }
+
   function getSetsForStep(step) {
     const sess = state.activeSession;
     if (!sess) return [];
-    const key = step.mode === "ladder" ? `${step.id}_L${step.level}` : step.id;
+    const key = stepStorageKey(step);
     if (!sess.setsData[key] || !Array.isArray(sess.setsData[key])) {
       const prev = state.lastPerf[key];
       const count = step.sets || 3;
@@ -302,10 +320,6 @@
       });
     }
     return sess.setsData[key];
-  }
-
-  function stepStorageKey(step) {
-    return step.mode === "ladder" ? `${step.id}_L${step.level}` : step.id;
   }
 
   function isStepComplete(rawStep, sess) {
@@ -323,8 +337,7 @@
     if (step.mode !== "ladder") return false;
     if (step.level >= step.ladderTotal) return false;
     if (!rows || rows.length < step.sets) return false;
-    const allDone = rows.every((r) => r.done);
-    if (!allDone) return false;
+    if (!rows.every((r) => r.done)) return false;
     if (!step.goalNum) return false;
     return rows.every((r) => {
       const n = parseFloat(String(r.val || "").replace(",", "."));
@@ -332,7 +345,6 @@
     });
   }
 
-  /* ---------- COMPLETADO DE SEMANA ---------- */
   function completedDaysThisWeek() {
     const mon = startOfWeekIso();
     const set = new Set();
@@ -374,85 +386,150 @@
     });
   }
 
-  /* ---------- RENDER: LISTA DE DÍAS ---------- */
-  function renderDayList() {
+  /* ---------- RENDER: VISTA 1 — 7 CUADRADOS ARRIBA + RESUMEN ---------- */
+  function renderRoutineHome() {
     const tIdx = todayIndex();
+    const todayId = DATA.DAYS[tIdx].id;
     const weekDone = completedDaysThisWeek();
-    const doneCount = weekDone.size;
+    const selectedDay = getDayById(ui.selectedDayId || todayId);
 
-    const cards = DATA.DAYS.map((day, idx) => {
+    const stripHtml = DATA.DAYS.map((day, idx) => {
       const isToday = idx === tIdx;
+      const isSelected = day.id === selectedDay.id;
       const isDone = weekDone.has(day.id);
-      const isRest = day.type === "rest";
       const isActive = state.activeSession && state.activeSession.dayId === day.id;
+      const isRest = day.type === "rest";
 
-      let pct = 0;
-      if (isActive && day.type === "workout") {
-        const comp = day.steps.filter((s) => isStepComplete(s, state.activeSession)).length;
-        pct = Math.round((comp / day.steps.length) * 100);
-      } else if (isActive && day.type === "pool") {
-        const allItems = day.poolBlocks.flatMap((b) => b.items);
-        const comp = allItems.filter((it) => state.activeSession.poolChecks[it.id]).length;
-        pct = Math.round((comp / allItems.length) * 100);
-      } else if (isDone) {
-        pct = 100;
-      }
-
-      const badges = [];
-      if (isToday) badges.push(`<span class="pill pill-accent">HOY</span>`);
-      if (isActive) badges.push(`<span class="pill pill-warn">EN CURSO · ${pct}%</span>`);
-      else if (isDone) badges.push(`<span class="pill pill-accent">✓ HECHO</span>`);
-      if (day.type === "pool") badges.push(`<span class="pill pill-info">PISCINA</span>`);
+      const classes = [
+        "day-sq",
+        isToday ? "is-today" : "",
+        isSelected ? "is-selected" : "",
+        isDone ? "is-done" : "",
+        isActive ? "is-active-sess" : "",
+        isRest ? "is-rest" : ""
+      ].filter(Boolean).join(" ");
 
       return `
-        <button type="button" class="day-card ${isToday ? "is-today" : ""} ${isDone ? "is-done" : ""} ${isRest ? "is-rest" : ""}" data-action="open-day" data-day="${day.id}">
-          <div class="row-between">
-            <div class="row wrap">
-              <span class="eyebrow mono">${day.short}</span>
-              ${badges.join("")}
-            </div>
-            <span class="xs mono dim">${esc(day.duration)}</span>
-          </div>
-          <div class="day-title">${esc(day.name)}</div>
-          <div class="day-desc">${esc(day.focus)}</div>
-          ${pct > 0 ? `<div class="day-progress-bar"><span style="width:${pct}%"></span></div>` : ""}
+        <button type="button" class="${classes}" data-action="select-day" data-day="${day.id}" aria-pressed="${isSelected}">
+          <span class="day-sq-short">${day.short}</span>
+          <span class="day-sq-dot" aria-hidden="true"></span>
         </button>
       `;
     }).join("");
 
-    return `
-      <div class="intro-box">
-        <div>
-          <div class="eyebrow">Plan de Vacaciones · 6 días</div>
-          <div class="small muted">Esta semana: <strong class="mono" style="color:var(--text)">${doneCount}/6</strong> entrenamientos</div>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" data-action="open-day" data-day="${DATA.DAYS[tIdx].id}">
-          Ir a hoy ›
-        </button>
-      </div>
-      <div class="stack">${cards}</div>
-    `;
-  }
+    const isTodaySel = selectedDay.id === todayId;
+    const isDoneSel = weekDone.has(selectedDay.id);
+    const isActiveSel = state.activeSession && state.activeSession.dayId === selectedDay.id;
 
-  /* ---------- RENDER: DÍA DE DESCANSO ---------- */
-  function renderRestDay(day) {
-    return `
-      <div class="row-between">
-        <button type="button" class="btn btn-ghost btn-sm" data-action="back-days">‹ Volver</button>
-        <span class="pill">DESCANSO</span>
-      </div>
-      <div class="card stack">
-        <div>
-          <div class="eyebrow">${esc(day.short)} · RECUPERACIÓN</div>
-          <h2 class="title-lg" style="margin-top:4px">${esc(day.name)} — ${esc(day.focus)}</h2>
-        </div>
-        <p class="small muted" style="margin:0">${esc(day.summary)}</p>
+    let pct = 0;
+    if (isActiveSel && selectedDay.type === "workout") {
+      const comp = selectedDay.steps.filter((s) => isStepComplete(s, state.activeSession)).length;
+      pct = Math.round((comp / selectedDay.steps.length) * 100);
+    } else if (isActiveSel && selectedDay.type === "pool") {
+      const allItems = selectedDay.poolBlocks.flatMap((b) => b.items);
+      const comp = allItems.filter((it) => state.activeSession.poolChecks[it.id]).length;
+      pct = Math.round((comp / allItems.length) * 100);
+    } else if (isDoneSel) {
+      pct = 100;
+    }
+
+    const badges = [];
+    if (isTodaySel) badges.push(`<span class="pill pill-accent">HOY</span>`);
+    if (isActiveSel) badges.push(`<span class="pill pill-warn">EN CURSO · ${pct}%</span>`);
+    else if (isDoneSel) badges.push(`<span class="pill pill-accent">✓ HECHO</span>`);
+    if (selectedDay.type === "pool") badges.push(`<span class="pill pill-info">PISCINA</span>`);
+    if (selectedDay.type === "rest") badges.push(`<span class="pill">DESCANSO</span>`);
+
+    let detailHtml = "";
+    if (selectedDay.type === "rest") {
+      detailHtml = `
         <ul class="guide-list">
-          ${day.tips.map((t) => `<li>${esc(t)}</li>`).join("")}
+          ${selectedDay.tips.map((t) => `<li>${esc(t)}</li>`).join("")}
         </ul>
         <button type="button" class="btn btn-secondary btn-block" data-action="open-settings">
           Abrir Ajustes y Exportar Respaldo
         </button>
+      `;
+    } else if (selectedDay.type === "pool") {
+      const blocksPreview = selectedDay.poolBlocks.map((b, i) => `
+        <div class="preview-row">
+          <div class="row" style="min-width:0">
+            <span class="preview-row-num">${i + 1}.</span>
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.title)}</span>
+          </div>
+          <span class="xs mono muted">${esc(b.total)}</span>
+        </div>
+      `).join("");
+
+      detailHtml = `
+        ${pct > 0 ? `<div class="day-progress-bar"><span style="width:${pct}%"></span></div>` : ""}
+        <button type="button" class="btn btn-primary btn-block" data-action="open-day" data-day="${selectedDay.id}">
+          ${isActiveSel ? "Continuar sesión de piscina ›" : "Abrir ficha de piscina ›"}
+        </button>
+        <div class="stack-sm">
+          <div class="eyebrow">Bloques de la sesión</div>
+          <div class="preview-list">${blocksPreview}</div>
+        </div>
+      `;
+    } else {
+      const stepsPreview = selectedDay.steps.map((raw, i) => {
+        const s = resolveStep(raw);
+        let meta = "";
+        if (s.mode === "checklist") {
+          meta = `${s.items.length} ejerc.`;
+        } else if (s.mode === "ladder") {
+          meta = `N${s.level} · ${s.sets}×${s.target}`;
+        } else {
+          meta = `${s.sets}×${s.target}`;
+        }
+        return `
+          <div class="preview-row">
+            <div class="row" style="min-width:0;flex:1">
+              <span class="preview-row-num">${i + 1}.</span>
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.name)}</span>
+            </div>
+            <span class="xs mono muted" style="white-space:nowrap">${esc(meta)}</span>
+          </div>
+        `;
+      }).join("");
+
+      detailHtml = `
+        ${pct > 0 ? `<div class="day-progress-bar"><span style="width:${pct}%"></span></div>` : ""}
+        <button type="button" class="btn btn-primary btn-block" data-action="open-day" data-day="${selectedDay.id}">
+          ${isActiveSel ? "Continuar entrenamiento ›" : "Empezar entrenamiento ›"}
+        </button>
+        <div class="stack-sm">
+          <div class="eyebrow">Resumen de la sesión (${selectedDay.steps.length} bloques)</div>
+          <div class="preview-list">${stepsPreview}</div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="row-between">
+        <span class="eyebrow">Semana · Vacaciones</span>
+        <span class="xs mono muted">${weekDone.size}/6 completados</span>
+      </div>
+
+      <div class="day-strip" role="tablist" aria-label="Días de la semana">
+        ${stripHtml}
+      </div>
+
+      <div class="day-summary-card">
+        <div class="stack-sm">
+          <div class="row-between">
+            <div class="row wrap">
+              <span class="eyebrow mono">${selectedDay.short}</span>
+              ${badges.join("")}
+            </div>
+            <span class="xs mono dim">${esc(selectedDay.duration)}</span>
+          </div>
+          <h2 class="title-lg">${esc(selectedDay.name)}</h2>
+          <div class="small" style="font-weight:600;color:var(--text)">${esc(selectedDay.focus)}</div>
+          <p class="small muted" style="margin:0">${esc(selectedDay.summary)}</p>
+        </div>
+
+        ${detailHtml}
       </div>
     `;
   }
@@ -604,49 +681,99 @@
     const step = resolveStep(rawStep);
     const total = day.steps.length;
     const pct = Math.round(((sess.stepIndex + 1) / total) * 100);
-    const vInfo = getVideoInfo(step.videoId);
 
-    // Sincronizar temporizador para este paso (sin auto-inicio)
-    const defaultTimerMode = (step.mode === "checklist" || step.isometric) ? "work" : "rest";
-    syncTimerForStep(
-      `${day.id}:${step.id}:${step.level || 0}`,
-      defaultTimerMode,
-      step.defaultTimer || 30,
-      step.rest || 90
-    );
-
-    let bodyHtml = "";
+    let cardInnerHtml = "";
 
     if (step.mode === "checklist") {
-      const itemsHtml = step.items.map((it) => {
+      const focusIdx = getChecklistFocusIndex(step, sess);
+      const activeItem = step.items[focusIdx] || step.items[0];
+      const doneCount = step.items.filter((it) => sess.checks[it.id]).length;
+      const isCurDone = Boolean(sess.checks[activeItem.id]);
+      const vInfo = getVideoInfo(activeItem.videoId || step.videoId);
+
+      syncTimerForStep(
+        `${day.id}:${step.id}:${activeItem.id}`,
+        "work",
+        activeItem.defaultTimer || step.defaultTimer || 30,
+        45
+      );
+
+      const itemsHtml = step.items.map((it, idx) => {
         const checked = Boolean(sess.checks[it.id]);
+        const selected = idx === focusIdx;
         return `
-          <div class="check-item ${checked ? "is-checked" : ""}">
-            <button type="button" class="check-box" data-action="toggle-check" data-id="${it.id}" aria-label="Completar">
+          <div class="check-item ${checked ? "is-checked" : ""} ${selected ? "is-selected" : ""}">
+            <button type="button" class="check-box" data-action="toggle-check" data-id="${it.id}" data-step="${step.id}" data-idx="${idx}" aria-label="Completar ejercicio">
               ${checked ? "✓" : ""}
             </button>
-            <div class="check-body">
+            <button type="button" class="check-body" data-action="focus-check-item" data-step="${step.id}" data-idx="${idx}">
               <div class="check-title">${esc(it.name)}</div>
               <div class="check-sub">${esc(it.cue)}</div>
-            </div>
-            <button type="button" class="btn btn-ghost btn-xs" data-action="open-check-guide" data-step="${step.id}" data-item="${it.id}">
-              Guía ›
             </button>
+            ${selected ? `<span class="pill pill-accent">VIENDO</span>` : `<span class="xs dim mono">${idx + 1}</span>`}
           </div>
         `;
       }).join("");
 
-      bodyHtml = `
+      cardInnerHtml = `
+        <div class="row-between" style="align-items:flex-start">
+          <div>
+            <div class="eyebrow">${esc(step.phase)} · ${focusIdx + 1}/${step.items.length} (${doneCount} hechos)</div>
+            <h2 class="title-lg" style="margin-top:3px">${esc(activeItem.name)}</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-xs" data-action="open-check-guide" data-step="${step.id}" data-item="${activeItem.id}">
+            Ver guía ›
+          </button>
+        </div>
+
+        <div data-stickman="${esc(activeItem.anim || step.anim || "hollow_hold")}"></div>
+
+        <div class="sub-active-bar">
+          <div style="min-width:0;flex:1">
+            <div class="xs dim">Indicaciones</div>
+            <div class="small" style="font-weight:600">${esc(activeItem.cue)}</div>
+          </div>
+          <button type="button" class="btn btn-xs ${isCurDone ? "btn-secondary" : "btn-primary"}" data-action="toggle-check" data-id="${activeItem.id}" data-step="${step.id}" data-idx="${focusIdx}" data-advance="1">
+            ${isCurDone ? "✓ Hecho" : "Marcar ✓"}
+          </button>
+        </div>
+
+        <div class="video-bar">
+          <div class="video-meta">
+            <div class="video-title">${esc(vInfo.title)}</div>
+            <div class="xs muted">${esc(vInfo.channel)} · ${esc(vInfo.duration)}${vInfo.isCustom ? " · Personalizado" : ""}</div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-ghost btn-xs" data-action="edit-video" data-vid="${vInfo.id}">Editar</button>
+            <a href="${esc(vInfo.url)}" target="_blank" rel="noopener" class="btn btn-primary btn-xs">Video ↗</a>
+          </div>
+        </div>
+
         ${renderTimerBox(true)}
-        <div class="check-list">${itemsHtml}</div>
+
+        <div class="stack-sm" style="margin-top:4px">
+          <div class="row-between">
+            <span class="eyebrow">${esc(step.name)}</span>
+            <span class="xs dim">Toca uno para verlo arriba</span>
+          </div>
+          <div class="check-list">${itemsHtml}</div>
+        </div>
       `;
     } else {
+      const vInfo = getVideoInfo(step.videoId);
       const rows = getSetsForStep(step);
       const key = stepStorageKey(step);
       const last = state.lastPerf[key];
       const goalMet = checkLadderGoalMet(step, rows);
       const unitLabel = step.unit === "seg" ? "Seg" : "Reps";
       const placeholderVal = step.unit === "seg" ? "seg" : "reps";
+
+      syncTimerForStep(
+        `${day.id}:${step.id}:${step.level || 0}`,
+        step.isometric ? "work" : "rest",
+        step.defaultTimer || 30,
+        step.rest || 90
+      );
 
       const ladderStrip = step.mode === "ladder" ? `
         <div class="ladder-strip">
@@ -692,7 +819,30 @@
         </div>
       `).join("");
 
-      bodyHtml = `
+      cardInnerHtml = `
+        <div class="row-between" style="align-items:flex-start">
+          <div>
+            <div class="eyebrow">${esc(step.phase)}</div>
+            <h2 class="title-lg" style="margin-top:3px">${esc(step.name)}</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-xs" data-action="open-step-guide">
+            Ver guía ›
+          </button>
+        </div>
+
+        <div data-stickman="${esc(step.anim || "hollow_hold")}"></div>
+
+        <div class="video-bar">
+          <div class="video-meta">
+            <div class="video-title">${esc(vInfo.title)}</div>
+            <div class="xs muted">${esc(vInfo.channel)} · ${esc(vInfo.duration)}${vInfo.isCustom ? " · Personalizado" : ""}</div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-ghost btn-xs" data-action="edit-video" data-vid="${vInfo.id}">Editar</button>
+            <a href="${esc(vInfo.url)}" target="_blank" rel="noopener" class="btn btn-primary btn-xs">Video ↗</a>
+          </div>
+        </div>
+
         ${ladderStrip}
         ${levelUpBanner}
         ${lastTimeBar}
@@ -728,30 +878,7 @@
       </div>
 
       <div class="card stack">
-        <div class="row-between" style="align-items:flex-start">
-          <div>
-            <div class="eyebrow">${esc(step.phase)}</div>
-            <h2 class="title-lg" style="margin-top:3px">${esc(step.name)}</h2>
-          </div>
-          <button type="button" class="btn btn-secondary btn-xs" data-action="open-step-guide">
-            Ver guía ›
-          </button>
-        </div>
-
-        <div data-stickman="${esc(step.anim || "hollow_hold")}"></div>
-
-        <div class="video-bar">
-          <div class="video-meta">
-            <div class="video-title">${esc(vInfo.title)}</div>
-            <div class="xs muted">${esc(vInfo.channel)} · ${esc(vInfo.duration)}${vInfo.isCustom ? " · Personalizado" : ""}</div>
-          </div>
-          <div class="row">
-            <button type="button" class="btn btn-ghost btn-xs" data-action="edit-video" data-vid="${vInfo.id}">Editar</button>
-            <a href="${esc(vInfo.url)}" target="_blank" rel="noopener" class="btn btn-primary btn-xs">Video ↗</a>
-          </div>
-        </div>
-
-        ${bodyHtml}
+        ${cardInnerHtml}
       </div>
 
       <div class="step-footer">
@@ -907,12 +1034,12 @@
     let html = "";
     if (ui.tab === "routine") {
       if (!ui.viewDayId) {
-        html = renderDayList();
+        html = renderRoutineHome();
       } else {
         const day = getDayById(ui.viewDayId);
-        if (day.type === "rest") html = renderRestDay(day);
-        else if (day.type === "pool") html = renderPoolDay(day);
-        else html = renderWorkoutDay(day);
+        if (day.type === "pool") html = renderPoolDay(day);
+        else if (day.type === "workout") html = renderWorkoutDay(day);
+        else html = renderRoutineHome();
       }
     } else if (ui.tab === "ladders") {
       html = renderLaddersView();
@@ -1076,20 +1203,20 @@
     const body = `
       <div class="stack">
         <div class="guide-block">
-          <div class="eyebrow">1. Entrenamiento paso a paso</div>
-          <div class="small muted">Entra al día de hoy, marca tus series y usa el botón <strong>Paso X de Y ▾</strong> si necesitas cambiar el orden (por ejemplo, si una máquina del gym está ocupada).</div>
+          <div class="eyebrow">1. Días y Entrenamiento</div>
+          <div class="small muted">Toca cualquiera de los 7 cuadrados arriba para ver el resumen del día y empezar. Adentro, usa <strong>Paso X de Y ▾</strong> si necesitas cambiar el orden de los ejercicios.</div>
         </div>
         <div class="guide-block">
-          <div class="eyebrow">2. Escaleras sincronizadas</div>
-          <div class="small muted">Tus 5 habilidades (Muscle Up, L-Sit, Dragon Flag, Handstand, Rana/Elbow) se actualizan en toda la app cuando cambias de nivel. Si completas todas las series superando la meta, aparecerá un aviso verde para subir al instante.</div>
+          <div class="eyebrow">2. Calentamiento y Flexibilidad</div>
+          <div class="small muted">Toca cualquier ejercicio de la lista para cargar arriba su animación, video y temporizador propio. Al tocar <strong>Marcar ✓</strong> avanza solo al siguiente pendiente.</div>
         </div>
         <div class="guide-block">
-          <div class="eyebrow">3. Animaciones y Temporizador</div>
-          <div class="small muted">Toca <strong>0.5×</strong> o <strong>⏸</strong> sobre el stickman para ver el movimiento en cámara lenta. El <strong>Temporizador</strong> nunca arranca solo al elegir segundos: toca <strong>Iniciar</strong> cuando ya estés en posición.</div>
+          <div class="eyebrow">3. Escaleras sincronizadas</div>
+          <div class="small muted">Tus 5 habilidades se actualizan en toda la app al cambiar de nivel. Si cumples la meta en todas las series, aparece un aviso verde para subir al instante.</div>
         </div>
         <div class="guide-block">
           <div class="eyebrow">4. Piscina y Respaldo</div>
-          <div class="small muted">En Martes y Viernes usa <strong>Modo Captura</strong> para tomar un pantallazo limpio antes de entrar al agua. Los domingos entra a <strong>Ajustes (⚙) → Exportar JSON</strong> para guardar una copia de tu progreso.</div>
+          <div class="small muted">En Martes y Viernes usa <strong>Modo Captura</strong> para sacarle pantallazo limpio. Los domingos guarda copia desde <strong>Ajustes (⚙) → Exportar JSON</strong>.</div>
         </div>
       </div>
     `;
@@ -1133,7 +1260,7 @@
         </button>
       </div>
     `;
-    openModal("Ajustes · KINETIC v2", body);
+    openModal("Ajustes · KINETIC v2.2", body);
   }
 
   /* ---------- FINALIZAR SESIÓN ---------- */
@@ -1187,6 +1314,7 @@
     });
 
     state.activeSession = null;
+    ui.checkFocus = {};
     stopTimerInterval();
     saveState();
 
@@ -1242,7 +1370,6 @@
 
   /* ---------- DELEGACIÓN SEGURA DE EVENTOS ---------- */
   document.addEventListener("click", (e) => {
-    // Cerrar modal al tocar fondo oscuro
     if (e.target && e.target.id === "modal-root") {
       closeModal();
       return;
@@ -1251,7 +1378,6 @@
     const el = e.target.closest("[data-action], [data-tab]");
     if (!el) return;
 
-    // Navegación barra inferior
     const tab = el.getAttribute("data-tab");
     if (tab) {
       ui.tab = tab;
@@ -1264,9 +1390,19 @@
     const action = el.getAttribute("data-action");
 
     switch (action) {
+      case "select-day": {
+        const dayId = el.getAttribute("data-day");
+        if (dayId) {
+          ui.selectedDayId = dayId;
+          render();
+        }
+        break;
+      }
+
       case "open-day": {
         const dayId = el.getAttribute("data-day");
         ui.tab = "routine";
+        ui.selectedDayId = dayId;
         ui.viewDayId = dayId;
         render();
         window.scrollTo(0, 0);
@@ -1274,6 +1410,7 @@
       }
 
       case "back-days":
+        if (ui.viewDayId) ui.selectedDayId = ui.viewDayId;
         ui.viewDayId = null;
         document.body.classList.remove("capture-mode");
         render();
@@ -1283,6 +1420,7 @@
       case "resume-session":
         if (state.activeSession) {
           ui.tab = "routine";
+          ui.selectedDayId = state.activeSession.dayId;
           ui.viewDayId = state.activeSession.dayId;
           render();
           window.scrollTo(0, 0);
@@ -1326,10 +1464,43 @@
         openStepPickerModal();
         break;
 
+      case "focus-check-item": {
+        const stepId = el.getAttribute("data-step");
+        const idx = Number(el.getAttribute("data-idx"));
+        if (stepId && !Number.isNaN(idx)) {
+          ui.checkFocus[stepId] = idx;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        break;
+      }
+
       case "toggle-check": {
         const id = el.getAttribute("data-id");
+        const stepId = el.getAttribute("data-step");
+        const idx = Number(el.getAttribute("data-idx"));
+        const shouldAdvance = el.getAttribute("data-advance") === "1" || (stepId && ui.checkFocus[stepId] === idx);
+
         if (state.activeSession && id) {
-          state.activeSession.checks[id] = !state.activeSession.checks[id];
+          const nowChecked = !state.activeSession.checks[id];
+          state.activeSession.checks[id] = nowChecked;
+
+          if (nowChecked && shouldAdvance && stepId) {
+            const day = getDayById(state.activeSession.dayId);
+            const step = day.steps.find((s) => s.id === stepId);
+            if (step && step.items) {
+              // Buscar siguiente pendiente desde el actual hacia adelante, luego desde el inicio
+              let nextIdx = step.items.findIndex((it, i) => i > idx && !state.activeSession.checks[it.id]);
+              if (nextIdx === -1) {
+                nextIdx = step.items.findIndex((it) => !state.activeSession.checks[it.id]);
+              }
+              if (nextIdx !== -1) {
+                ui.checkFocus[stepId] = nextIdx;
+              } else {
+                showToast("¡Bloque completado! Pasa al siguiente ›");
+              }
+            }
+          }
           saveState();
           render();
         }
@@ -1599,6 +1770,7 @@
 
       case "discard-session":
         state.activeSession = null;
+        ui.checkFocus = {};
         stopTimerInterval();
         saveState();
         closeModal();
@@ -1610,6 +1782,7 @@
       case "reset-all":
         if (confirm("¿Seguro que quieres borrar todo tu progreso, niveles e historial?")) {
           state = defaultState();
+          ui.checkFocus = {};
           stopTimerInterval();
           saveState();
           closeModal();
@@ -1622,7 +1795,6 @@
     }
   });
 
-  /* Inputs de series y notas sin perder el foco en móvil */
   document.addEventListener("input", (e) => {
     const el = e.target;
     if (!el || !state.activeSession) return;
