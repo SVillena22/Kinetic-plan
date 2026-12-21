@@ -1,7 +1,6 @@
 /* =========================================================
-   KINETIC v2.1 — Motor Biomecánico SVG
-   Silueta anatómica, columna 2 segmentos, manos/pies reales,
-   anclaje físico, sombreado muscular y flechas de fuerza.
+   KINETIC v2.2 — Motor Biomecánico SVG
+   Contornos nítidos, sombreado muscular limpio e íconos SVG.
    ========================================================= */
 
 window.KINETIC_STICKMAN = (function () {
@@ -20,6 +19,9 @@ window.KINETIC_STICKMAN = (function () {
     sh: 23.5,
     foot: 9.5
   };
+
+  const ICON_PAUSE = `<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>`;
+  const ICON_PLAY = `<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 1.8 L10.2 6 L3 10.2 Z"/></svg>`;
 
   const FALLBACK_ANIM = {
     env: "floor", dur: 2400, dir: 1,
@@ -44,27 +46,16 @@ window.KINETIC_STICKMAN = (function () {
     return window.KINETIC_POSES || { hollow_hold: FALLBACK_ANIM };
   }
 
-  /* ---------- MATEMÁTICA & INTERPOLACIÓN ---------- */
-  function lerp(a, b, k) {
-    return a + (b - a) * k;
-  }
-
+  function lerp(a, b, k) { return a + (b - a) * k; }
   function lerpAngle(a, b, k) {
     const d = ((b - a + 540) % 360) - 180;
     return a + d * k;
   }
-
-  function ease(t) {
-    return 0.5 - 0.5 * Math.cos(Math.PI * t);
-  }
-
+  function ease(t) { return 0.5 - 0.5 * Math.cos(Math.PI * t); }
   function pt(x, y, ang, len) {
     return [x + Math.cos(ang * DEG) * len, y + Math.sin(ang * DEG) * len];
   }
-
-  function f(n) {
-    return n.toFixed(1);
-  }
+  function f(n) { return n.toFixed(1); }
 
   function interpPose(a, b, k) {
     return {
@@ -89,7 +80,6 @@ window.KINETIC_STICKMAN = (function () {
     };
   }
 
-  /* Cápsula anatómica perfilada con extremos semicirculares exactos */
   function capsule(a, b, r1, r2, fill, extra) {
     const dx = b[0] - a[0];
     const dy = b[1] - a[1];
@@ -107,7 +97,6 @@ window.KINETIC_STICKMAN = (function () {
     return `<path d="M${f(p1x)} ${f(p1y)} L${f(p2x)} ${f(p2y)} A${f(r2)} ${f(r2)} 0 0 0 ${f(p3x)} ${f(p3y)} L${f(p4x)} ${f(p4y)} A${f(r1)} ${f(r1)} 0 0 0 ${f(p1x)} ${f(p1y)} Z" fill="${fill}" ${attrs}/>`;
   }
 
-  /* ---------- CINEMÁTICA & ANCLAJE FÍSICO ---------- */
   function shouldSwapFrontSockets(def) {
     if (def.view !== "front" || !def.frames || !def.frames.length) return false;
     const fr = def.frames[0];
@@ -176,10 +165,8 @@ window.KINETIC_STICKMAN = (function () {
       kn1, an1, ft1, kn2, an2, ft2
     };
 
-    /* Anclaje físico: cero flotar ni patinar sobre el aparato */
     let dx = 0, dy = 0;
     if (key === "calf_raise") {
-      // Anclar la punta del pie en el borde del escalón para ver subir y bajar el talón
       dx = 166 - ft1[0];
       dy = 138 - ft1[1];
     } else if (def.anchor) {
@@ -207,7 +194,6 @@ window.KINETIC_STICKMAN = (function () {
     return { pts, sc, headR: L.head };
   }
 
-  /* ---------- ENTORNOS / APARATOS ARQUITECTÓNICOS ---------- */
   function renderEnv(env, view, tNorm) {
     const grid = `<g stroke="#1b1d24" stroke-width="1">
       <line x1="0" y1="45" x2="320" y2="45" stroke-dasharray="2 7"/>
@@ -320,7 +306,6 @@ window.KINETIC_STICKMAN = (function () {
     }
   }
 
-  /* ---------- GUÍAS TÉCNICAS (LÍNEAS Y FLECHAS ANIMADAS) ---------- */
   function renderGuides(def, markerId, tNorm) {
     if (!def.guides || !def.guides.length) return "";
     const dashOffset = -(tNorm * 28);
@@ -335,43 +320,41 @@ window.KINETIC_STICKMAN = (function () {
     }).join("");
   }
 
-  /* ---------- SOMBREADO MUSCULAR ACTIVO ---------- */
   function renderMuscles(def, sk, pulse) {
     const ms = def.muscles;
     if (!ms || !ms.length) return "";
     const { pts, sc } = sk;
-    const op = f(0.36 + 0.24 * pulse);
+    const op = f(0.22 + 0.18 * pulse);
     const out = [];
 
     if (ms.includes("core")) {
-      out.push(capsule(pts.hip, pts.mid, 4.8 * sc, 4.4 * sc, "#10b981", `opacity="${op}"`));
+      out.push(capsule(pts.hip, pts.mid, 4.4 * sc, 4.0 * sc, "#10b981", `opacity="${op}"`));
     }
     if (ms.includes("chest") || ms.includes("lats") || ms.includes("back")) {
-      out.push(capsule(pts.mid, pts.sh, 4.6 * sc, 6.2 * sc, "#10b981", `opacity="${op}"`));
+      out.push(capsule(pts.mid, pts.sh, 4.2 * sc, 5.6 * sc, "#10b981", `opacity="${op}"`));
     }
     if (ms.includes("delts")) {
-      out.push(`<circle cx="${f(pts.sh1[0])}" cy="${f(pts.sh1[1])}" r="${f(5.4 * sc)}" fill="#10b981" opacity="${op}"/>`);
+      out.push(`<circle cx="${f(pts.sh1[0])}" cy="${f(pts.sh1[1])}" r="${f(5.0 * sc)}" fill="#10b981" opacity="${op}"/>`);
     }
     if (ms.includes("biceps") || ms.includes("triceps")) {
-      out.push(capsule(pts.sh1, pts.el1, 4.3 * sc, 3.1 * sc, "#10b981", `opacity="${op}"`));
+      out.push(capsule(pts.sh1, pts.el1, 3.8 * sc, 2.7 * sc, "#10b981", `opacity="${op}"`));
     }
     if (ms.includes("forearms")) {
-      out.push(capsule(pts.el1, pts.wr1, 3.3 * sc, 2.2 * sc, "#10b981", `opacity="${op}"`));
+      out.push(capsule(pts.el1, pts.wr1, 2.9 * sc, 1.9 * sc, "#10b981", `opacity="${op}"`));
     }
     if (ms.includes("glutes")) {
-      out.push(`<circle cx="${f(pts.hip1[0])}" cy="${f(pts.hip1[1])}" r="${f(5.8 * sc)}" fill="#10b981" opacity="${op}"/>`);
+      out.push(`<circle cx="${f(pts.hip1[0])}" cy="${f(pts.hip1[1])}" r="${f(5.2 * sc)}" fill="#10b981" opacity="${op}"/>`);
     }
     if (ms.includes("quads") || ms.includes("hams")) {
-      out.push(capsule(pts.hip1, pts.kn1, 5.2 * sc, 3.6 * sc, "#10b981", `opacity="${op}"`));
+      out.push(capsule(pts.hip1, pts.kn1, 4.7 * sc, 3.2 * sc, "#10b981", `opacity="${op}"`));
     }
     if (ms.includes("calves")) {
-      out.push(capsule(pts.kn1, pts.an1, 3.8 * sc, 2.3 * sc, "#10b981", `opacity="${op}"`));
+      out.push(capsule(pts.kn1, pts.an1, 3.3 * sc, 2.0 * sc, "#10b981", `opacity="${op}"`));
     }
 
     return out.join("");
   }
 
-  /* ---------- RENDER COMPLETO DEL MANIQUÍ BIOMECÁNICO ---------- */
   function buildSVG(def, key, pose, tNorm, markerId, swapFront) {
     const sk = solveSkeleton(def, key, pose, swapFront);
     const { pts, sc, headR } = sk;
@@ -380,9 +363,9 @@ window.KINETIC_STICKMAN = (function () {
 
     const backCol = isFront ? "#d4d4d8" : "#52525b";
     const frontCol = "#f4f4f5";
-    const backOpacity = isFront ? "0.9" : "0.62";
+    const backOpacity = isFront ? "0.92" : "0.62";
+    const edge = `stroke="#09090b" stroke-width="0.9"`;
 
-    /* Torso anatómico (V-taper en vista frontal, columna 2 segmentos en perfil) */
     let torsoMarkup = "";
     if (isFront) {
       const sgn = swapFront ? -1 : 1;
@@ -392,11 +375,11 @@ window.KINETIC_STICKMAN = (function () {
       const w2 = [pts.mid[0] - wpx, pts.mid[1] - wpy];
       torsoMarkup = `
         <path d="M${f(pts.sh1[0])} ${f(pts.sh1[1])} L${f(pts.sh2[0])} ${f(pts.sh2[1])} Q${f(w2[0])} ${f(w2[1])} ${f(pts.hip2[0])} ${f(pts.hip2[1])} L${f(pts.hip1[0])} ${f(pts.hip1[1])} Q${f(w1[0])} ${f(w1[1])} ${f(pts.sh1[0])} ${f(pts.sh1[1])} Z"
-              fill="${frontCol}" stroke="${frontCol}" stroke-width="${f(4.2 * sc)}" stroke-linejoin="round"/>`;
+              fill="${frontCol}" stroke="${frontCol}" stroke-width="${f(4.0 * sc)}" stroke-linejoin="round"/>`;
     } else {
       torsoMarkup = `
-        ${capsule(pts.hip, pts.mid, 5.2 * sc, 4.5 * sc, frontCol)}
-        ${capsule(pts.mid, pts.sh, 4.7 * sc, 6.2 * sc, frontCol)}`;
+        ${capsule(pts.hip, pts.mid, 5.2 * sc, 4.5 * sc, frontCol, edge)}
+        ${capsule(pts.mid, pts.sh, 4.7 * sc, 6.2 * sc, frontCol, edge)}`;
     }
 
     const act = def.active || [];
@@ -404,10 +387,10 @@ window.KINETIC_STICKMAN = (function () {
       const isAct = act.includes(k);
       if (isAct) {
         return `
-          <circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(5.6 * sc)}" fill="#10b981" opacity="${f(0.2 + 0.18 * pulse)}"/>
-          <circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(2.9 * sc)}" fill="#10b981" stroke="#09090b" stroke-width="1"/>`;
+          <circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(5.4 * sc)}" fill="#10b981" opacity="${f(0.18 + 0.16 * pulse)}"/>
+          <circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(2.8 * sc)}" fill="#10b981" stroke="#09090b" stroke-width="1"/>`;
       }
-      return `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(1.8 * sc)}" fill="#09090b" opacity="0.65"/>`;
+      return `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(1.6 * sc)}" fill="#09090b" opacity="0.65"/>`;
     };
 
     const cueMarkup = def.cue
@@ -436,17 +419,17 @@ window.KINETIC_STICKMAN = (function () {
 
       <!-- Torso, Cuello y Cabeza -->
       ${torsoMarkup}
-      ${capsule(pts.sh, pts.neck, 2.6 * sc, 2.3 * sc, frontCol)}
+      ${capsule(pts.sh, pts.neck, 2.5 * sc, 2.2 * sc, frontCol, edge)}
       <circle cx="${f(pts.head[0])}" cy="${f(pts.head[1])}" r="${f(headR)}" fill="#111114" stroke="${frontCol}" stroke-width="${f(2.4 * sc)}"/>
       <circle cx="${f(pts.eye[0])}" cy="${f(pts.eye[1])}" r="${f(2.0 * sc)}" fill="#10b981"/>
 
       <!-- Extremidades delanteras / lado derecho -->
-      ${capsule(pts.hip1, pts.kn1, 5.1 * sc, 3.5 * sc, frontCol)}
-      ${capsule(pts.kn1, pts.an1, 3.6 * sc, 2.1 * sc, frontCol)}
-      ${capsule(pts.an1, pts.ft1, 2.3 * sc, 1.5 * sc, frontCol)}
-      ${capsule(pts.sh1, pts.el1, 4.1 * sc, 2.9 * sc, frontCol)}
-      ${capsule(pts.el1, pts.wr1, 3.0 * sc, 1.9 * sc, frontCol)}
-      ${capsule(pts.wr1, pts.hd1, 2.1 * sc, 1.4 * sc, frontCol)}
+      ${capsule(pts.hip1, pts.kn1, 5.1 * sc, 3.5 * sc, frontCol, edge)}
+      ${capsule(pts.kn1, pts.an1, 3.6 * sc, 2.1 * sc, frontCol, edge)}
+      ${capsule(pts.an1, pts.ft1, 2.3 * sc, 1.5 * sc, frontCol, edge)}
+      ${capsule(pts.sh1, pts.el1, 4.1 * sc, 2.9 * sc, frontCol, edge)}
+      ${capsule(pts.el1, pts.wr1, 3.0 * sc, 1.9 * sc, frontCol, edge)}
+      ${capsule(pts.wr1, pts.hd1, 2.1 * sc, 1.4 * sc, frontCol, edge)}
 
       <!-- Sombreado muscular activo -->
       ${renderMuscles(def, sk, pulse)}
@@ -463,7 +446,6 @@ window.KINETIC_STICKMAN = (function () {
     `;
   }
 
-  /* ---------- GESTOR DE ANIMACIONES (requestAnimationFrame) ---------- */
   const instances = new Set();
   let rafId = null;
   let lastTs = 0;
@@ -548,7 +530,7 @@ window.KINETIC_STICKMAN = (function () {
         <svg class="stage-svg" viewBox="0 0 320 180" aria-label="Animación biomecánica"></svg>
         <div class="stage-controls">
           <button type="button" class="stage-btn" data-st="speed" title="Cámara lenta">1×</button>
-          <button type="button" class="stage-btn" data-st="pause" title="Pausar o reanudar">⏸</button>
+          <button type="button" class="stage-btn" data-st="pause" title="Pausar o reanudar">${ICON_PAUSE}</button>
         </div>
       </div>
     `;
@@ -583,7 +565,7 @@ window.KINETIC_STICKMAN = (function () {
     btnPause.addEventListener("click", (e) => {
       e.stopPropagation();
       inst.paused = !inst.paused;
-      btnPause.textContent = inst.paused ? "▶" : "⏸";
+      btnPause.innerHTML = inst.paused ? ICON_PLAY : ICON_PAUSE;
       btnPause.classList.toggle("active", inst.paused);
     });
 
