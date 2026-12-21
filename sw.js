@@ -1,13 +1,15 @@
-const CACHE_NAME = "kinetic-offline-v2";
+const CACHE_NAME = "kinetic-offline-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./data.js",
+  "./stickman-poses.js",
   "./stickman.js",
   "./app.js",
   "./manifest.json"
 ];
+
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
